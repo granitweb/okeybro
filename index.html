@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ОКЕЙ БРО — одежда, сумки и аксессуары в Луганске, ТЦ «Кристалл», 3 этаж</title>
+  <meta name="description" content="ОКЕЙ БРО — магазин одежды и аксессуаров в Луганске: худи, футболки, брюки, верхняя одежда, сумки, ремни и кошельки. ТЦ «Кристалл», 3 этаж.">
+  <meta name="theme-color" content="#ffffff">
+  <!-- демо для показа клиенту: не индексировать (убрать при запуске на своём домене) -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/img/icon.svg?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=4">
+  <meta property="og:image" content="https://granitweb.github.io/okeybro/assets/img/og.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ОКЕЙ БРО">
+  <meta property="og:title" content="ОКЕЙ БРО — одежда и аксессуары в Луганске">
+  <meta property="og:description" content="Одежда, сумки, ремни и кошельки. ТЦ «Кристалл», 3 этаж.">
+  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- до отрисовки: motion — анимации. ?motion=off — выключить в этом браузере, ?motion=on — включить обратно -->
+  <script>
+    (function () {
+      var d = document.documentElement, off = false;
+      try {
+        if (/[?&]motion=off/.test(location.search)) localStorage.setItem('okeybro:motion', 'off');
+        if (/[?&]motion=on/.test(location.search)) localStorage.removeItem('okeybro:motion');
+        off = localStorage.getItem('okeybro:motion') === 'off';
+      } catch (e) {}
+      if (!off) d.classList.add('motion');
+      d.classList.add('js');
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/main.css?v=4">
+  <script src="assets/js/sprite.js?v=4" defer></script>
+  <script src="data/content.js?v=4" defer></script>
+  <script src="data/products.js?v=4" defer></script>
+  <script src="assets/js/app.js?v=4" defer></script>
+</head>
+<body data-page="home">
+
+<a class="skip" href="#main">К содержанию</a>
+
+<!-- ============ ВЕРХНЯЯ ПОЛОСА ============ -->
+<p class="demo">Демо-версия сайта: товары, цены и&nbsp;тексты — примеры</p>
+
+<div class="strip">
+  <p><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span data-store="place">ТЦ «Кристалл», 3 этаж</span> · <span data-store="city">г. Луганск</span></p>
+  <p class="strip__hint">Новинки каждую неделю — в&nbsp;наших соцсетях</p>
+</div>
+
+<!-- ============ ШАПКА (одинаковая в index.html и catalog.html — менять в обоих) ============ -->
+<header class="bar" id="bar">
+  <div class="bar__in">
+    <div class="bar__left">
+      <button class="burger" id="burger" type="button" aria-controls="nav" aria-expanded="false"><span class="sr">Меню</span><i></i><i></i></button>
+      <nav class="bar__nav" id="nav" aria-label="Разделы">
+        <a href="catalog.html?section=clothes" data-nav="clothes">Одежда</a>
+        <a href="catalog.html?section=acc" data-nav="acc">Сумки и&nbsp;аксессуары</a>
+        <a href="catalog.html?new=1" data-nav="new">Новинки</a>
+        <a href="index.html#contact">Где нас найти</a>
+        <div class="socials bar__socials-m" role="group" aria-label="Мы в соцсетях">
+          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
+          <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+          <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
+        </div>
+      </nav>
+    </div>
+    <a class="brand" href="index.html"><svg class="brand__mark" viewBox="0 0 608.29 95.02" width="192" height="30" role="img" aria-label="ОКей,Бро — на главную"><use href="#logo"/></svg></a>
+    <div class="bar__right">
+      <div class="socials bar__socials" role="group" aria-label="Мы в соцсетях">
+        <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
+        <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+        <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
+      </div>
+      <button class="icon-btn" id="searchOpen" type="button" aria-label="Поиск" aria-controls="searchBar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+      <a class="icon-btn fav-btn" id="favOpen" href="catalog.html?fav=1" aria-label="Избранное"><svg aria-hidden="true"><use href="#i-heart"/></svg><b id="favCount" hidden>0</b></a>
+    </div>
+  </div>
+  <!-- поиск: обычная форма — без JS тоже откроет каталог с ?q= -->
+  <form class="searchbar" id="searchBar" action="catalog.html" role="search" hidden>
+    <div class="wrap searchbar__in">
+      <svg class="searchbar__ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" name="q" id="searchInput" placeholder="Найти: худи, ремень, кошелёк…" autocomplete="off" aria-label="Поиск по товарам">
+      <button class="btn btn--ink searchbar__go" type="submit">Найти</button>
+      <button class="searchbar__close" id="searchClose" type="button" aria-label="Закрыть поиск"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="wrap"><ul class="suggest" id="suggest"></ul></div>
+  </form>
+</header>
+
+<main id="main">
+
+  <!-- ============ СЛАЙДЕР ВО ВСЮ ШИРИНУ ============ -->
+  <section class="hero" id="top" aria-roledescription="карусель" aria-label="Главное">
+    <div class="slides">
+      <!-- 1: огромное слово и три образа, как манекены -->
+      <article class="slide slide--brand is-active" aria-roledescription="слайд" aria-label="1 из 3">
+        <div class="wrap slide__in">
+          <svg class="giant" viewBox="0 0 608.29 95.02" aria-hidden="true" data-logo></svg>
+          <div class="slide__grid">
+            <div class="slide__text">
+              <p class="tag"><i></i>Одежда и&nbsp;аксессуары · Луганск</p>
+              <h1 class="slide__title">Одежда на&nbsp;каждый день</h1>
+              <p class="slide__lead">Худи, футболки, брюки, сумки, ремни и&nbsp;кошельки. <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</p>
+              <div class="actions">
+                <a class="btn btn--ink" href="catalog.html">Смотреть каталог <span aria-hidden="true">→</span></a>
+                <a class="btn btn--line" href="#contact">Как нас найти</a>
+              </div>
+            </div>
+            <div class="slide__art art-looks" id="heroLooks"></div>
+          </div>
+        </div>
+      </article>
+      <!-- 2: вешалка -->
+      <article class="slide" aria-roledescription="слайд" aria-label="2 из 3">
+        <div class="wrap slide__in slide__in--split">
+          <div class="slide__text">
+            <p class="tag"><i></i>Новое поступление</p>
+            <h2 class="slide__title slide__title--big">Собери образ за&nbsp;пять минут</h2>
+            <p class="slide__lead">Базовые вещи спокойных цветов — легко сочетаются между собой.</p>
+            <div class="actions"><a class="btn btn--ink" href="catalog.html?new=1">Смотреть новинки <span aria-hidden="true">→</span></a></div>
+          </div>
+          <div class="slide__art"><svg class="rack" id="heroRack" viewBox="0 0 600 360" role="img" aria-label="Вешалка с одеждой"></svg></div>
+        </div>
+      </article>
+      <!-- 3: сумки и аксессуары -->
+      <article class="slide" aria-roledescription="слайд" aria-label="3 из 3">
+        <div class="wrap slide__in slide__in--split">
+          <div class="slide__text">
+            <p class="tag"><i></i>Сумки и&nbsp;аксессуары</p>
+            <h2 class="slide__title slide__title--big">Детали, которые делают образ</h2>
+            <p class="slide__lead">Сумки, ремни, кошельки и&nbsp;головные уборы.</p>
+            <div class="actions"><a class="btn btn--ink" href="catalog.html?section=acc">Смотреть аксессуары <span aria-hidden="true">→</span></a></div>
+          </div>
+          <div class="slide__art art-acc" id="heroAcc"></div>
+        </div>
+      </article>
+    </div>
+    <div class="wrap hero__ui">
+      <p class="hero__count" aria-hidden="true"><b id="slideNow">01</b> / <span id="slideAll">03</span></p>
+      <div class="hero__dots" id="dots" role="group" aria-label="Слайды"></div>
+      <div class="hero__arrows">
+        <button class="arrow" type="button" data-slide="-1" aria-label="Предыдущий слайд"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+        <button class="arrow" type="button" data-slide="1" aria-label="Следующий слайд"><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- бегущая строка: слова из content.js (ticker) -->
+  <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+
+  <!-- ============ ДВА РАЗДЕЛА: ОДЕЖДА / СУМКИ И АКСЕССУАРЫ ============ -->
+  <section class="sec" aria-label="Разделы магазина">
+    <div class="wrap split">
+      <a class="split__tile" href="catalog.html?section=clothes" data-reveal>
+        <span class="split__art split__art--flat" id="artClothes"></span>
+        <span class="split__cap">
+          <span class="split__title">Одежда</span>
+          <span class="split__count" data-count="clothes"></span>
+          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      <a class="split__tile" href="catalog.html?section=acc" data-reveal>
+        <span class="split__art split__art--shelf" id="artAcc"></span>
+        <span class="split__cap">
+          <span class="split__title">Сумки и&nbsp;аксессуары</span>
+          <span class="split__count" data-count="acc"></span>
+          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ ЛЕНТА: НОВИНКИ ============ -->
+  <section class="sec" id="new" aria-labelledby="newTitle">
+    <div class="wrap">
+      <header class="row-head" data-reveal>
+        <h2 class="h-up" id="newTitle">Новинки</h2>
+        <div class="row-nav">
+          <a class="more" href="catalog.html?new=1">Смотреть все</a>
+          <button class="arrow" type="button" data-track="newTrack" data-dir="-1" aria-label="Назад"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+          <button class="arrow" type="button" data-track="newTrack" data-dir="1" aria-label="Вперёд"><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        </div>
+      </header>
+      <div class="track" id="newTrack" role="region" aria-label="Новинки" tabindex="0" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ============ РАЗДЕЛЫ ПО ОЧЕРЕДИ: заголовок, категории, 4 свежих товара (рисует app.js из content.js → sections) ============ -->
+  <div id="sectionPreviews"></div>
+
+  <!-- ============ ЛЕНТА: ХИТЫ ПРОДАЖ ============ -->
+  <section class="sec" id="hits" aria-labelledby="hitsTitle">
+    <div class="wrap">
+      <header class="row-head" data-reveal>
+        <h2 class="h-up" id="hitsTitle">Хиты продаж</h2>
+        <div class="row-nav">
+          <a class="more" href="catalog.html?hit=1">Смотреть все</a>
+          <button class="arrow" type="button" data-track="hitsTrack" data-dir="-1" aria-label="Назад"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+          <button class="arrow" type="button" data-track="hitsTrack" data-dir="1" aria-label="Вперёд"><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        </div>
+      </header>
+      <div class="track" id="hitsTrack" role="region" aria-label="Хиты продаж" tabindex="0" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ============ БРЕНДЫ (если заполнены в content.js) ============ -->
+  <section class="sec" id="brands" aria-labelledby="brandsTitle" hidden>
+    <div class="wrap">
+      <header class="row-head" data-reveal><h2 class="h-up" id="brandsTitle">Бренды</h2></header>
+      <ul class="brands" id="brandList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ МАНИФЕСТ ============ -->
+  <section class="manifest" aria-label="О магазине">
+    <div class="wrap">
+      <p class="manifest__text" id="manifest">ОКЕЙ БРО — это когда собрался за&nbsp;пять минут и&nbsp;выглядишь <em>как надо</em>. Простые вещи, которые хочется <em>носить каждый день</em>.</p>
+    </div>
+  </section>
+
+  <!-- ============ КАК КУПИТЬ ============ -->
+  <section class="sec sec--dark" id="how" aria-labelledby="howTitle">
+    <div class="wrap">
+      <header class="row-head" data-reveal>
+        <h2 class="h-up" id="howTitle">Как купить</h2>
+        <p class="row-note">Выбираете онлайн, меряете и&nbsp;забираете в&nbsp;магазине</p>
+      </header>
+      <ol class="steps">
+        <li class="step" data-reveal><span class="step__n">01</span><h3>Выбери</h3><p>Смотри каталог на&nbsp;сайте и&nbsp;новинки в&nbsp;наших соцсетях.</p></li>
+        <li class="step" data-reveal><span class="step__n">02</span><h3>Напиши нам</h3><p>Уточним, есть ли&nbsp;нужный размер и&nbsp;цвет.</p></li>
+        <li class="step" data-reveal><span class="step__n">03</span><h3>Приходи на&nbsp;примерку</h3><p><span data-store="place">ТЦ «Кристалл», 3 этаж</span>, <span data-store="city">г. Луганск</span>.</p></li>
+        <li class="step" data-reveal><span class="step__n">04</span><h3>Забирай</h3><p>Примерь, выбери свой размер — и&nbsp;обновка твоя.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ГДЕ НАС НАЙТИ ============ -->
+  <section class="sec contact" id="contact" aria-labelledby="contactTitle">
+    <div class="wrap">
+      <div class="contact__box" data-reveal>
+        <h2 class="contact__title" id="contactTitle">Заходи, <span>бро</span></h2>
+        <div class="contact__side">
+          <div>
+            <p class="label">Где нас найти</p>
+            <p class="contact__addr"><span data-store="place">ТЦ «Кристалл», 3 этаж</span><br><span data-store="city">г. Луганск</span></p>
+            <p class="contact__extra" id="storeExtra"></p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--white" id="mapLink" target="_blank" rel="noopener">Как добраться <span aria-hidden="true">→</span></a>
+          </div>
+          <div>
+            <p class="label">Пишите нам</p>
+            <div class="soc-row">
+              <a class="soc-big" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+              <a class="soc-big" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram*</a>
+              <a class="soc-big" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ О МАГАЗИНЕ: текст сворачивается ============ -->
+  <section class="about" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <div class="about__box">
+        <h2 class="about__title" id="aboutTitle">Магазин одежды и&nbsp;аксессуаров ОКЕЙ БРО в&nbsp;Луганске</h2>
+        <div class="about__text" id="aboutText"></div>
+        <button class="about__more" id="aboutMore" type="button" aria-expanded="false">Показать полностью</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ ПОДВАЛ (одинаковый в index.html и catalog.html — менять в обоих) ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__cols">
+      <div class="foot__brand">
+        <a class="brand brand--foot" href="index.html"><svg class="brand__mark" viewBox="0 0 608.29 95.02" width="240" height="38" role="img" aria-label="ОКей,Бро — на главную"><use href="#logo"/></svg></a>
+        <p>Магазин одежды и&nbsp;аксессуаров в&nbsp;Луганске</p>
+      </div>
+      <nav class="foot__col" aria-label="Каталог">
+        <p class="foot__h">Каталог</p>
+        <a href="catalog.html?section=clothes">Одежда</a><a href="catalog.html?section=acc">Сумки и&nbsp;аксессуары</a><a href="catalog.html?new=1">Новинки</a><a href="catalog.html">Все товары</a>
+      </nav>
+      <nav class="foot__col" aria-label="Покупателям">
+        <p class="foot__h">Покупателям</p>
+        <a href="index.html#how">Как купить</a><a href="index.html#contact">Где нас найти</a><a href="catalog.html?fav=1">Избранное</a>
+      </nav>
+      <div class="foot__col">
+        <p class="foot__h">Контакты</p>
+        <p><span data-store="place">ТЦ «Кристалл», 3 этаж</span>,<br><span data-store="city">г. Луганск</span></p>
+        <div class="socials socials--light" role="group" aria-label="Мы в соцсетях">
+          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
+          <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+          <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
+        </div>
+      </div>
+    </div>
+    <svg class="foot__word" viewBox="0 0 608.29 95.02" aria-hidden="true" data-logo></svg>
+    <div class="foot__row">
+      <span>© <span id="year">2026</span> ОКЕЙ БРО</span>
+      <span>* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России.</span>
+      <a href="#main">Наверх ↑</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ОКНО ТОВАРА (одинаковое в index.html и catalog.html) ============ -->
+<dialog class="modal" id="product" aria-labelledby="pTitle">
+  <div class="modal__box">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="modal__gallery">
+      <div class="modal__media" id="pMedia"></div>
+      <ul class="modal__thumbs" id="pThumbs"></ul>
+    </div>
+    <div class="modal__info">
+      <p class="modal__crumbs" id="pCrumbs"></p>
+      <p class="badge" id="pBadge"></p>
+      <h2 class="modal__title" id="pTitle"></h2>
+      <p class="modal__price" id="pPrice"></p>
+      <div id="pColorsBox"><p class="label">Цвета</p><ul class="dots dots--big" id="pColors"></ul></div>
+      <div id="pSizesBox"><p class="label">Размеры</p><ul class="sizes" id="pSizes"></ul></div>
+      <p class="modal__desc" id="pDesc"></p>
+      <p class="modal__note">Наличие размера и&nbsp;цвета уточните в&nbsp;мессенджере — примерить можно в&nbsp;магазине: <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</p>
+      <div>
+        <p class="label">Спросить о&nbsp;наличии</p>
+        <div class="soc-row soc-row--light">
+          <a class="soc-big" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+          <a class="soc-big" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram*</a>
+          <a class="soc-big" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
+        </div>
+      </div>
+      <button class="btn btn--line modal__fav" type="button" id="pFav"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span>В избранное</span></button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ ШАБЛОН карточки товара; данные подставляет app.js ============ -->
+<template id="tpl-card">
+  <article class="card">
+    <div class="card__media">
+      <p class="badge card__badge" hidden></p>
+      <button class="card__fav" type="button"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="card__body">
+      <p class="card__cat"></p>
+      <h3 class="card__title"><button class="card__open" type="button"></button></h3>
+      <p class="card__price"></p>
+      <ul class="dots"></ul>
+    </div>
+  </article>
+</template>
+
+<noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style><p class="noscript">Включите JavaScript, чтобы увидеть каталог. Мы в&nbsp;ТЦ «Кристалл», 3 этаж, г. Луганск.</p></noscript>
+</body>
+</html>
