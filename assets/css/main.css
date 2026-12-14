@@ -542,6 +542,19 @@ button { font: inherit; color: inherit; }
   .step p { font-size: 15px; }
 }
 
+/* ---------- доставка и самовывоз ---------- */
+.ship { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ship__card { display: grid; align-content: start; justify-items: start; gap: 14px; padding: clamp(24px, 3vw, 40px); border-radius: var(--radius); background: var(--bg-hi); }
+.ship__card--dark { background: #141414; color: #fff; }
+.ship__ico { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); }
+.ship__card--dark .ship__ico { border-color: rgba(255, 255, 255, .2); background: transparent; color: #fff; }
+.ship__ico svg { width: 28px; height: 28px; }
+.ship__card h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.ship__card p { max-width: 32em; color: var(--muted); }
+.ship__card--dark p { color: var(--on-ink-muted); }
+.ship__card .btn { margin-top: 6px; }
+@media (max-width: 699px) { .ship { grid-template-columns: 1fr; gap: 10px; } .ship__card .btn { width: 100%; } }
+
 /* ---------- где нас найти: тёмная плита с контурным «БРО» ---------- */
 .contact__box {
   position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 24px; overflow: hidden; padding: clamp(28px, 6vw, 88px);
@@ -565,6 +578,7 @@ button { font: inherit; color: inherit; }
 }
 .soc-big svg { width: 26px; height: 26px; }
 @media (hover: hover) { .soc-big:hover { border-color: #fff; background: #fff; color: var(--ink); } }
+.soc-row--2 { grid-template-columns: 1fr 1fr; }
 .soc-row--light .soc-big { border-color: var(--line); background: var(--bg-hi); }
 @media (hover: hover) { .soc-row--light .soc-big:hover { border-color: var(--ink); background: var(--ink); color: #fff; } }
 
@@ -620,21 +634,65 @@ html:has(.modal[open]) { overflow: hidden; }
 .modal__info .label { margin-bottom: 8px; }
 .modal__title { padding-right: 40px; font-size: clamp(28px, 3vw, 40px); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
 .modal__price { margin-top: -6px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
-.dots--big li { width: 22px; height: 22px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 6px; }
-.sizes:not(.sizes--pick) li { min-width: 46px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; text-align: center; }
-.modal__note { font-size: 14px; color: var(--muted); }
-.modal__info .soc-big { min-height: 72px; }
-.modal__fav { justify-self: start; min-height: 46px; }
-.modal__fav svg { width: 18px; height: 18px; fill: none; }
+.modal__info .label b { color: var(--ink); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.modal__info .label b.is-empty { color: var(--muted); font-weight: 500; }
+
+/* выбор цвета и размера в окне товара */
+.pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick__item { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.pick__item--color { padding-left: 8px; font-weight: 500; }
+.pick__item[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.pick__item[aria-pressed="true"] .swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+@media (hover: hover) { .pick__item:hover:not([aria-pressed="true"]) { border-color: var(--ink); } }
+
+/* «Купить», «Заказать доставку», ♡ */
+.modal__buy { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.modal__buy .btn { padding: 0 16px; }
+.modal__fav { width: 52px; height: 52px; border: 1.5px solid var(--line); }
 .modal__fav[aria-pressed="true"] svg { fill: currentColor; }
+.modal__ship { display: flex; gap: 10px; margin-top: -6px; font-size: 14px; color: var(--muted); }
+.modal__ship .ico { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--ink); }
 @media (max-width: 759px) {
   .modal { width: 100%; max-height: 100%; height: 100%; margin: 0; border-radius: 0; }
   .modal__box { grid-template-columns: 1fr; }
   .modal__media { min-height: 0; aspect-ratio: 1 / 1; }
   .modal__info { padding: 24px var(--pad) 32px; }
   .modal__close { position: fixed; }
+  /* кнопки покупки прилипают к низу экрана, пока листаешь описание */
+  .modal__buy { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 var(--line); }
 }
+@media (max-width: 380px) { .modal__buy { grid-template-columns: 1fr auto; } .modal__buy [data-order="delivery"] { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------- окно заказа: сообщение менеджеру ---------- */
+.modal--order { width: min(540px, calc(100% - 32px)); }
+.order { position: relative; display: grid; gap: 16px; padding: 32px 28px 28px; }
+.order__kicker { padding-right: 48px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.order__title { margin-top: -8px; font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.order__item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px; border-radius: 16px; background: var(--bg-hi); }
+.order__pic { display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; border-radius: 12px; background: #fff; }
+.order__pic .art { width: 50px; }
+.order__pic img { width: 100%; height: 100%; object-fit: cover; }
+.order__name { display: grid; gap: 2px; min-width: 0; font-size: 15px; }
+.order__name small { font-size: 13px; color: var(--muted); }
+.order__price { font-weight: 700; white-space: nowrap; }
+.order__text { font-size: 15px; color: var(--muted); }
+.order__msg { position: relative; }
+.order__msg .label { display: block; margin-bottom: 8px; }
+.order__area { min-height: 112px; padding: 12px 14px 40px; resize: vertical; font: 500 14px/1.5 var(--font); }
+.order__copy { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--bg-hi); font-size: 13px; font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .order__copy:hover { background: var(--ink); color: #fff; } }
+.order > .label { margin: 4px 0 -8px; }
+.order__go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.order__go .ico { width: 20px; height: 20px; }
+.order__hint { font-size: 13px; color: var(--muted); }
+@media (max-width: 759px) {
+  /* на телефоне — лист снизу, а не на весь экран */
+  .modal--order { height: auto; max-height: 92%; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  .modal--order .modal__close { position: absolute; }
+  .order { padding: 24px var(--pad) calc(20px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 359px) { .order__go { grid-template-columns: 1fr; } }
 .motion .modal[open] { animation: modalIn .35s var(--ease); }
 @keyframes modalIn { from { opacity: 0; transform: translateY(20px); } }
 

@@ -12,6 +12,7 @@
   var products = (window.OKEYBRO_PRODUCTS || []).filter(function (p) { return p && p.id != null && p.title; });
   var root = document.documentElement;
   var page = document.body.dataset.page;
+  var startProduct = new URLSearchParams(location.search).get('p');   // запоминаем до того, как каталог перепишет адрес
   var motion = root.classList.contains('motion');
 
   /* ---------- помощники ---------- */
@@ -95,6 +96,9 @@
   var toastTimer = 0;
   function toast(text) {
     var el = $('#toast');
+    // открытое окно (dialog) рисуется поверх всей страницы — сообщение кладём внутрь него, иначе его не видно
+    var host = $$('dialog[open]').pop() || document.body;
+    if (el.parentNode !== host) host.appendChild(el);
     el.textContent = text;
     el.classList.add('is-on');
     clearTimeout(toastTimer);
@@ -122,14 +126,19 @@
       }
       extra.hidden = !extra.children.length;
     }
+    var delivery = data.delivery || {};
+    $$('[data-delivery]').forEach(function (el) { if (delivery[el.dataset.delivery]) el.textContent = glue(delivery[el.dataset.delivery]); });
     var map = $('#mapLink');
     if (map) { if (/^https:\/\//.test(store.mapUrl || '')) map.href = store.mapUrl; else map.hidden = true; }
     $('#year').textContent = new Date().getFullYear();
   }
-  // кнопки соцсетей: ссылка из content.js; пока её нет — кнопка видна и пишет «скоро добавим»
+  // кнопки соцсетей (data-social) и менеджера (data-manager — для «Купить» и «Заказать доставку»; нет своей ссылки —
+  // ссылка магазина). Ссылки из content.js; пока её нет — кнопка видна и пишет «скоро добавим»
+  var manager = data.manager || {};
   function renderSocials() {
-    $$('[data-social]').forEach(function (a) {
-      var url = socials[a.dataset.social];
+    $$('[data-social], [data-manager]').forEach(function (a) {
+      var key = a.dataset.social || a.dataset.manager;
+      var url = a.dataset.manager ? manager[key] || socials[key] : socials[key];
       if (/^https:\/\//.test(url || '')) { a.href = url; return; }
       a.href = '#';
       a.dataset.empty = '1';
@@ -137,10 +146,11 @@
       a.title = 'Ссылка появится скоро';
     });
     document.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-social][data-empty]');
+      var a = e.target.closest('[data-empty]');
       if (!a) return;
       e.preventDefault();
-      toast('Ссылку на ' + SOCIAL_NAMES[a.dataset.social] + ' скоро добавим');
+      var key = a.dataset.social || a.dataset.manager;
+      toast(a.dataset.manager ? 'Ссылку на ' + SOCIAL_NAMES[key] + ' менеджера скоро добавим' : 'Ссылку на ' + SOCIAL_NAMES[key] + ' скоро добавим');
     });
   }
 
@@ -269,29 +279,49 @@
     badge.classList.toggle('is-hit', b === 'Хит');
     $('#pTitle').textContent = p.title;
     priceEl($('#pPrice'), p);
-    var colors = $('#pColors');
-    colors.textContent = '';
-    (p.colors || []).forEach(function (c) {
-      var li = document.createElement('li');
-      li.style.background = colorHex(c);
-      li.title = c;
-      colors.appendChild(li);
-    });
-    $('#pColorsBox').hidden = !colors.children.length;
-    var sizes = $('#pSizes');
-    sizes.textContent = '';
-    (p.sizes || []).forEach(function (s) {
-      var li = document.createElement('li');
-      li.textContent = s;
-      sizes.appendChild(li);
-    });
-    $('#pSizesBox').hidden = !sizes.children.length;
+    // выбор цвета и размера — попадают в сообщение менеджеру. Цвет по умолчанию — первый (он на рисунке), размер — если он один
+    sel = { color: (p.colors || [])[0] || '', size: (p.sizes || []).length === 1 ? p.sizes[0] : '' };
+    renderPick('#pColors', '#pColorsBox', p.colors || [], 'color', true);
+    renderPick('#pSizes', '#pSizesBox', p.sizes || [], 'size', false);
     var desc = $('#pDesc');
     desc.textContent = p.description || '';
     desc.hidden = !p.description;
     paintModalFav();
-    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+    openDialog(dialog);
     $('.modal__close', dialog).focus();
+  }
+  var sel = { color: '', size: '' };
+  function renderPick(listSel, boxSel, values, key, swatch) {
+    var list = $(listSel);
+    list.textContent = '';
+    values.forEach(function (v) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pick__item' + (swatch ? ' pick__item--color' : '');
+      if (swatch) {
+        var sw = document.createElement('i');
+        sw.className = 'swatch';
+        sw.style.background = colorHex(v);
+        b.appendChild(sw);
+      }
+      b.appendChild(document.createTextNode(v));
+      b.setAttribute('aria-pressed', String(sel[key] === v));
+      b.addEventListener('click', function () {
+        sel[key] = sel[key] === v && !swatch ? '' : v;   // размер можно снять повторным нажатием
+        $$('button', list).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b && sel[key] === v)); });
+        paintPickNames();
+      });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    $(boxSel).hidden = !values.length;
+    paintPickNames();
+  }
+  function paintPickNames() {
+    $('#pColorName').textContent = sel.color;
+    $('#pSizeName').textContent = sel.size || 'выберите';
+    $('#pSizeName').classList.toggle('is-empty', !sel.size);
   }
   function paintModalFav() {
     var on = current && isFav(current.id);
@@ -299,16 +329,113 @@
     b.setAttribute('aria-pressed', String(!!on));
     $('span', b).textContent = on ? 'В избранном' : 'В избранное';
   }
-  function closeProduct() { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); }
+  function openDialog(d) { if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+  function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
   function initModal() {
-    dialog.addEventListener('click', function (e) {
-      if (e.target === dialog || e.target.closest('[data-close]')) closeProduct();   // клик по затемнению или крестику
+    $$('dialog.modal').forEach(function (d) {
+      d.addEventListener('click', function (e) {
+        if (e.target === d || e.target.closest('[data-close]')) closeDialog(d);   // клик по затемнению или крестику
+      });
     });
     $('#pFav').addEventListener('click', function () {
       if (!current) return;
       toggleFav(current.id);
       paintModalFav();
     });
+    initOrder();
+  }
+
+  /* ---------- заказ без оплаты на сайте: «Купить» / «Заказать доставку» → сообщение менеджеру в Telegram или ВКонтакте ----------
+     Telegram и ВК не дают подставить текст в чат по ссылке, поэтому сайт готовит текст и копирует его при нажатии кнопки */
+  var orderDialog = $('#order');
+  var orderMode = 'buy';
+  var ORDER_TEXTS = {
+    buy: { kicker: 'Без оплаты на сайте', title: 'Купить', intro: 'Хочу купить' },
+    delivery: { kicker: 'Доставка ' + ((data.delivery || {}).area || ''), title: 'Заказать доставку', intro: 'Хочу заказать доставку' },
+  };
+  function productUrl(p) {
+    if (!/^https?:/.test(location.protocol)) return '';   // открыто двойным кликом — ссылка менеджеру бесполезна
+    return new URL('catalog.html?p=' + encodeURIComponent(p.id), location.href).href;
+  }
+  function orderMessage(mode, p) {
+    var lines = ['Здравствуйте!'];
+    if (p) {
+      var parts = [p.title];
+      if (sel.size) parts.push('размер ' + sel.size);
+      if (sel.color) parts.push('цвет ' + sel.color);
+      lines.push(ORDER_TEXTS[mode].intro + ': ' + parts.join(', ') + (Number(p.price) > 0 ? ' — ' + rub(Number(p.price)) : '') + '.');
+      if ((p.sizes || []).length && !sel.size) lines.push('Размер подскажите, пожалуйста.');
+      var url = productUrl(p);
+      if (url) lines.push(url);
+    } else lines.push(mode === 'delivery' ? 'Хочу заказать доставку.' : 'Хочу сделать заказ.');
+    if (mode === 'delivery') lines.push('Адрес доставки: ');
+    return lines.join('\n');
+  }
+  function openOrder(mode, p) {
+    orderMode = mode;
+    var t = ORDER_TEXTS[mode];
+    var delivery = data.delivery || {};
+    $('#oKicker').textContent = t.kicker;
+    $('#oTitle').textContent = t.title;
+    $('#oText').textContent = glue(mode === 'delivery' ? delivery.text : delivery.buyText);
+    var item = $('#oItem');
+    item.hidden = !p;
+    if (p) {
+      var pic = $('#oPic');
+      pic.textContent = '';
+      var src = safeUrl(cover(p));
+      if (src) pic.appendChild(imgEl(src, '')); else pic.innerHTML = garment(productIcon(p), sel.color || (p.colors || [])[0]);
+      $('#oName').textContent = p.title;
+      $('#oMeta').textContent = [sel.size ? 'Размер ' + sel.size : (p.sizes || []).length ? 'Размер — уточнит менеджер' : '', sel.color].filter(Boolean).join(' · ');
+      $('#oPrice').textContent = money(p.price);
+    }
+    var msg = $('#oMsg');
+    msg.value = orderMessage(mode, p);
+    openDialog(orderDialog);
+    $('.order__go .btn', orderDialog).focus();
+  }
+  function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    } catch (e) {}
+    return Promise.resolve(fallback());
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      orderDialog.appendChild(ta);   // внутри открытого окна — иначе фокус не уйдёт из модального окна
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      return ok;
+    }
+  }
+  function initOrder() {
+    // кнопки «Купить» / «Заказать доставку»: в окне товара — с этим товаром, на главной — без товара
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-order]');
+      if (!b) return;
+      var inProduct = !!b.closest('#product');
+      openOrder(b.dataset.order, inProduct ? current : null);
+    });
+    $('#oCopy').addEventListener('click', function () {
+      copyText($('#oMsg').value).then(function (ok) { toast(ok ? 'Сообщение скопировано' : 'Не получилось скопировать — выделите текст вручную'); });
+    });
+    // переход к менеджеру: сначала копируем сообщение, ссылка открывается сама (у пустой ссылки сработает «скоро добавим»)
+    $$('.order__go [data-manager]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (a.dataset.empty) return;
+        copyText($('#oMsg').value).then(function (ok) { if (ok) toast('Сообщение скопировано — вставьте его в чат'); });
+      });
+    });
+  }
+  // ссылка на товар (?p=<id>) — открыть его окно; так менеджер по ссылке из сообщения видит, о какой вещи речь
+  function openFromUrl() {
+    if (!startProduct) return;
+    var p = products.filter(function (x) { return String(x.id) === startProduct; })[0];
+    if (p) openProduct(p);
   }
 
   /* ---------- поиск: слова → начала слов товара («ремни» найдёт «ремень», «кошельки» — «кошелёк») ---------- */
@@ -1038,4 +1165,5 @@
   if (page === 'catalog') initCatalog();
   initLogo();
   initReveal();
+  openFromUrl();
 })();

@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/img/icon.svg?v=3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=4">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=5">
   <meta property="og:image" content="https://granitweb.github.io/okeybro/assets/img/og.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ОКЕЙ БРО">
@@ -31,11 +31,11 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=4">
-  <script src="assets/js/sprite.js?v=4" defer></script>
-  <script src="data/content.js?v=4" defer></script>
-  <script src="data/products.js?v=4" defer></script>
-  <script src="assets/js/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=5">
+  <script src="assets/js/sprite.js?v=5" defer></script>
+  <script src="data/content.js?v=5" defer></script>
+  <script src="data/products.js?v=5" defer></script>
+  <script src="assets/js/app.js?v=5" defer></script>
 </head>
 <body data-page="home">
 
@@ -46,7 +46,7 @@
 
 <div class="strip">
   <p><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span data-store="place">ТЦ «Кристалл», 3 этаж</span> · <span data-store="city">г. Луганск</span></p>
-  <p class="strip__hint">Новинки каждую неделю — в&nbsp;наших соцсетях</p>
+  <p class="strip__hint">Доставка по&nbsp;Луганску и&nbsp;Луганской области</p>
 </div>
 
 <!-- ============ ШАПКА (одинаковая в index.html и catalog.html — менять в обоих) ============ -->
@@ -225,14 +225,38 @@
     <div class="wrap">
       <header class="row-head" data-reveal>
         <h2 class="h-up" id="howTitle">Как купить</h2>
-        <p class="row-note">Выбираете онлайн, меряете и&nbsp;забираете в&nbsp;магазине</p>
+        <p class="row-note">Без оплаты на&nbsp;сайте — заказ подтверждает менеджер</p>
       </header>
       <ol class="steps">
-        <li class="step" data-reveal><span class="step__n">01</span><h3>Выбери</h3><p>Смотри каталог на&nbsp;сайте и&nbsp;новинки в&nbsp;наших соцсетях.</p></li>
-        <li class="step" data-reveal><span class="step__n">02</span><h3>Напиши нам</h3><p>Уточним, есть ли&nbsp;нужный размер и&nbsp;цвет.</p></li>
-        <li class="step" data-reveal><span class="step__n">03</span><h3>Приходи на&nbsp;примерку</h3><p><span data-store="place">ТЦ «Кристалл», 3 этаж</span>, <span data-store="city">г. Луганск</span>.</p></li>
-        <li class="step" data-reveal><span class="step__n">04</span><h3>Забирай</h3><p>Примерь, выбери свой размер — и&nbsp;обновка твоя.</p></li>
+        <li class="step" data-reveal><span class="step__n">01</span><h3>Выбери</h3><p>Найди вещь в&nbsp;каталоге, выбери размер и&nbsp;цвет.</p></li>
+        <li class="step" data-reveal><span class="step__n">02</span><h3>Нажми «Купить»</h3><p>Или «Заказать доставку» — и&nbsp;напиши менеджеру в&nbsp;Telegram или ВКонтакте.</p></li>
+        <li class="step" data-reveal><span class="step__n">03</span><h3>Подтверди заказ</h3><p>Менеджер проверит наличие и&nbsp;отложит вещь.</p></li>
+        <li class="step" data-reveal><span class="step__n">04</span><h3>Получи</h3><p>Забери в&nbsp;<span data-store="place">ТЦ «Кристалл», 3 этаж</span> или получи доставкой по&nbsp;Луганску и&nbsp;области.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <!-- ============ ДОСТАВКА И САМОВЫВОЗ ============ -->
+  <section class="sec" id="delivery" aria-labelledby="delTitle">
+    <div class="wrap">
+      <header class="row-head" data-reveal>
+        <h2 class="h-up" id="delTitle">Доставка и&nbsp;самовывоз</h2>
+        <p class="row-note">Оплачивать на&nbsp;сайте ничего не&nbsp;нужно</p>
+      </header>
+      <div class="ship">
+        <article class="ship__card ship__card--dark" data-reveal>
+          <span class="ship__ico"><svg aria-hidden="true"><use href="#i-truck"/></svg></span>
+          <h3>Доставка <span data-delivery="area">по Луганску и Луганской области</span></h3>
+          <p data-delivery="text"></p>
+          <button class="btn btn--white" type="button" data-order="delivery">Заказать доставку <span aria-hidden="true">→</span></button>
+        </article>
+        <article class="ship__card" data-reveal>
+          <span class="ship__ico"><svg aria-hidden="true"><use href="#i-store"/></svg></span>
+          <h3>Самовывоз из&nbsp;магазина</h3>
+          <p><span data-store="place">ТЦ «Кристалл», 3 этаж</span>, <span data-store="city">г. Луганск</span>. Напишите менеджеру — он отложит вещь, а&nbsp;примерить её можно на&nbsp;месте.</p>
+          <button class="btn btn--ink" type="button" data-order="buy">Написать менеджеру <span aria-hidden="true">→</span></button>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -251,11 +275,10 @@
             <a class="btn btn--white" id="mapLink" target="_blank" rel="noopener">Как добраться <span aria-hidden="true">→</span></a>
           </div>
           <div>
-            <p class="label">Пишите нам</p>
-            <div class="soc-row">
-              <a class="soc-big" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
-              <a class="soc-big" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram*</a>
-              <a class="soc-big" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
+            <p class="label">Написать менеджеру</p>
+            <div class="soc-row soc-row--2">
+              <a class="soc-big" data-manager="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+              <a class="soc-big" data-manager="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
             </div>
           </div>
         </div>
@@ -290,7 +313,7 @@
       </nav>
       <nav class="foot__col" aria-label="Покупателям">
         <p class="foot__h">Покупателям</p>
-        <a href="index.html#how">Как купить</a><a href="index.html#contact">Где нас найти</a><a href="catalog.html?fav=1">Избранное</a>
+        <a href="index.html#how">Как купить</a><a href="index.html#delivery">Доставка</a><a href="index.html#contact">Где нас найти</a><a href="catalog.html?fav=1">Избранное</a>
       </nav>
       <div class="foot__col">
         <p class="foot__h">Контакты</p>
@@ -324,20 +347,43 @@
       <p class="badge" id="pBadge"></p>
       <h2 class="modal__title" id="pTitle"></h2>
       <p class="modal__price" id="pPrice"></p>
-      <div id="pColorsBox"><p class="label">Цвета</p><ul class="dots dots--big" id="pColors"></ul></div>
-      <div id="pSizesBox"><p class="label">Размеры</p><ul class="sizes" id="pSizes"></ul></div>
-      <p class="modal__desc" id="pDesc"></p>
-      <p class="modal__note">Наличие размера и&nbsp;цвета уточните в&nbsp;мессенджере — примерить можно в&nbsp;магазине: <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</p>
-      <div>
-        <p class="label">Спросить о&nbsp;наличии</p>
-        <div class="soc-row soc-row--light">
-          <a class="soc-big" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
-          <a class="soc-big" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram*</a>
-          <a class="soc-big" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
-        </div>
+      <div id="pColorsBox"><p class="label">Цвет: <b id="pColorName"></b></p><ul class="pick pick--colors" id="pColors"></ul></div>
+      <div id="pSizesBox"><p class="label">Размер: <b id="pSizeName"></b></p><ul class="pick" id="pSizes"></ul></div>
+      <!-- оплаты на сайте нет: обе кнопки открывают окно заказа с контактами менеджера -->
+      <div class="modal__buy">
+        <button class="btn btn--ink" type="button" data-order="buy">Купить</button>
+        <button class="btn btn--line" type="button" data-order="delivery"><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg>Заказать доставку</button>
+        <button class="icon-btn modal__fav" type="button" id="pFav"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="sr">В избранное</span></button>
       </div>
-      <button class="btn btn--line modal__fav" type="button" id="pFav"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span>В избранное</span></button>
+      <p class="modal__ship"><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg><span>Доставка <span data-delivery="area">по Луганску и Луганской области</span>. Самовывоз — <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</span></p>
+      <p class="modal__desc" id="pDesc"></p>
     </div>
+  </div>
+</dialog>
+
+<!-- ============ ОКНО ЗАКАЗА: «Купить» / «Заказать доставку» → написать менеджеру (одинаковое в index.html и catalog.html) ============ -->
+<dialog class="modal modal--order" id="order" aria-labelledby="oTitle">
+  <div class="order">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <p class="order__kicker" id="oKicker"></p>
+    <h2 class="order__title" id="oTitle"></h2>
+    <div class="order__item" id="oItem">
+      <span class="order__pic" id="oPic"></span>
+      <span class="order__name"><b id="oName"></b><small id="oMeta"></small></span>
+      <span class="order__price" id="oPrice"></span>
+    </div>
+    <p class="order__text" id="oText"></p>
+    <div class="order__msg">
+      <label class="label" for="oMsg">Сообщение менеджеру — можно дописать</label>
+      <textarea class="field order__area" id="oMsg" rows="4"></textarea>
+      <button class="order__copy" type="button" id="oCopy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>Скопировать</button>
+    </div>
+    <p class="label">Написать менеджеру</p>
+    <div class="order__go">
+      <a class="btn btn--ink" data-manager="telegram" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
+      <a class="btn btn--ink" data-manager="vk" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
+    </div>
+    <p class="order__hint">При нажатии сообщение скопируется — вставьте его в&nbsp;чат. Оплачивать на&nbsp;сайте ничего не нужно.</p>
   </div>
 </dialog>
 
