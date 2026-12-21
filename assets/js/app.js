@@ -1,4 +1,4 @@
-/* ОКЕЙ БРО — поведение страниц. Данные: data/content.js (window.OKEYBRO) и data/products.js (window.OKEYBRO_PRODUCTS),
+/* ОКей,Бро — поведение страниц. Данные: data/content.js (window.OKEYBRO) и data/products.js (window.OKEYBRO_PRODUCTS),
    рисунки — assets/js/sprite.js, разметка карточки — <template id="tpl-card">.
    Один файл на обе страницы: <body data-page="home"> — главная, data-page="catalog" — каталог с поиском и фильтрами. */
 (function () {
@@ -55,7 +55,8 @@
   products.forEach(function (p, i) { p._i = i; });
 
   /* ---------- рисунок вещи: svg со ссылкой на символ из sprite.js ---------- */
-  var ICONS = ['tee', 'hoodie', 'zip', 'shirt', 'pants', 'puffer', 'cap', 'beanie', 'bag', 'belt', 'wallet'];
+  var ICONS = ['tee', 'polo', 'hoodie', 'zip', 'shirt', 'pants', 'shorts', 'puffer', 'vest', 'cap', 'beanie', 'bag', 'backpack',
+    'waist', 'briefcase', 'duffel', 'belt', 'wallet', 'socks', 'underwear', 'suitcase'];
   function lightness(hex) {
     var h = hex.replace('#', '');
     if (h.length === 3) h = h.replace(/./g, '$&$&');
@@ -106,39 +107,63 @@
   }
 
   /* ---------- магазин и соцсети ---------- */
-  var SOCIAL_NAMES = { telegram: 'Telegram', instagram: 'Instagram', vk: 'ВКонтакте' };
+  var SOCIAL_NAMES = { telegram: 'Telegram', vk: 'ВКонтакте', tiktok: 'TikTok' };
+  // точка магазина на карте (content.js → store.lat / store.lon)
+  var hasPoint = isFinite(store.lat) && isFinite(store.lon) && store.lat && store.lon;
+  var point = hasPoint ? store.lon + ',' + store.lat : '';
   function renderStore() {
-    var place = [store.mall, store.floor].filter(Boolean).join(', ');
+    // «ул.», «ТЦ», «г.» и номер дома/этажа не отрываются от соседнего слова при переносе
+    function nb(s) { return String(s || '').replace(/(^|\s)(ул\.|г\.|ТЦ)\s/g, '$1$2 ').replace(/,\s(\d)/g, ', $1').replace(/(\d)\s(этаж)/g, '$1 $2'); }
+    var place = nb([store.mall, store.floor].filter(Boolean).join(', '));
     $$('[data-store="place"]').forEach(function (el) { el.textContent = place; });
-    $$('[data-store="city"]').forEach(function (el) { el.textContent = store.city || ''; });
-    var extra = $('#storeExtra');
-    if (extra) {
-      if (store.hours) {
-        var h = document.createElement('span');
-        h.textContent = store.hours;
-        extra.appendChild(h);
-      }
-      if (store.phone) {
-        var a = document.createElement('a');
-        a.href = 'tel:' + store.phone.replace(/[^\d+]/g, '');
-        a.textContent = store.phone;
-        extra.appendChild(a);
-      }
-      extra.hidden = !extra.children.length;
-    }
+    $$('[data-store="city"]').forEach(function (el) { el.textContent = nb(store.city); });
+    $$('[data-store="street"]').forEach(function (el) { el.textContent = nb(store.street); });
+    // часы и телефон: пусто в content.js — строка прячется целиком (элемент с data-store-row)
+    ['hours', 'phone'].forEach(function (k) {
+      $$('[data-store="' + k + '"]').forEach(function (el) {
+        var row = el.closest('[data-store-row]') || el;
+        if (!store[k]) { row.hidden = true; return; }
+        el.textContent = store[k];
+        if (k === 'phone' && el.tagName === 'A') el.href = 'tel:' + store.phone.replace(/[^\d+]/g, '');
+      });
+    });
     var delivery = data.delivery || {};
     $$('[data-delivery]').forEach(function (el) { if (delivery[el.dataset.delivery]) el.textContent = glue(delivery[el.dataset.delivery]); });
-    var map = $('#mapLink');
-    if (map) { if (/^https:\/\//.test(store.mapUrl || '')) map.href = store.mapUrl; else map.hidden = true; }
+    // «Открыть в Яндекс Картах» — карта с меткой магазина (ll обязателен: без него Яндекс центрирует на весь город)
+    var q = encodeURIComponent(['Луганск', store.street].filter(Boolean).join(', '));
+    var yandex = hasPoint ? 'https://yandex.ru/maps/?ll=' + point + '&z=17&pt=' + point + ',pm2dgl' : 'https://yandex.ru/maps/?text=' + q;
+    $$('[data-map="yandex"]').forEach(function (a) { a.href = yandex; });
+    // ссылка «Акции» в подвале: нет товаров со скидкой — не ведём на пустой каталог
+    $$('[data-sale-link]').forEach(function (a) { a.hidden = !products.some(isSale); });
     $('#year').textContent = new Date().getFullYear();
   }
-  // кнопки соцсетей (data-social) и менеджера (data-manager — для «Купить» и «Заказать доставку»; нет своей ссылки —
-  // ссылка магазина). Ссылки из content.js; пока её нет — кнопка видна и пишет «скоро добавим»
+  // карта на странице: сначала заглушка, сам iframe Яндекса — по нажатию (без лишних мегабайт и cookie, не мешает листать на телефоне)
+  function initMap() {
+    var btn = $('#mapShow');
+    if (!btn) return;
+    if (!hasPoint) { btn.hidden = true; return; }
+    btn.addEventListener('click', function () {
+      var box = $('#mapBox');
+      var f = document.createElement('iframe');
+      f.src = 'https://yandex.ru/map-widget/v1/?ll=' + point + '&z=17&pt=' + point + ',pm2dgl';
+      f.title = 'Карта: ' + [store.street, store.mall].filter(Boolean).join(', ');
+      f.allowFullscreen = true;
+      box.textContent = '';
+      box.appendChild(f);
+      box.classList.add('is-live');
+      var go = $('[data-map="yandex"]');   // кнопка исчезла — фокус клавиатуры не теряем
+      if (go) go.focus();
+    });
+  }
+  // кнопки соцсетей (data-social), «Рюкзак Луганский» (data-rukzak) и менеджера (data-manager — для «Купить» и
+  // «Заказать доставку»). Ссылки из content.js; пока её нет — кнопка видна и пишет «скоро добавим».
+  // Ссылки соцсетей менеджеру не подставляются: Telegram магазина — канал, написать в него нельзя
   var manager = data.manager || {};
+  var rukzak = data.rukzak || {};
   function renderSocials() {
-    $$('[data-social], [data-manager]').forEach(function (a) {
-      var key = a.dataset.social || a.dataset.manager;
-      var url = a.dataset.manager ? manager[key] || socials[key] : socials[key];
+    $$('[data-social], [data-manager], [data-rukzak]').forEach(function (a) {
+      var key = a.dataset.social || a.dataset.manager || a.dataset.rukzak;
+      var url = a.dataset.manager ? manager[key] : a.dataset.rukzak ? rukzak[key] : socials[key];
       if (/^https:\/\//.test(url || '')) { a.href = url; return; }
       a.href = '#';
       a.dataset.empty = '1';
@@ -149,7 +174,7 @@
       var a = e.target.closest('[data-empty]');
       if (!a) return;
       e.preventDefault();
-      var key = a.dataset.social || a.dataset.manager;
+      var key = a.dataset.social || a.dataset.manager || a.dataset.rukzak;
       toast(a.dataset.manager ? 'Ссылку на ' + SOCIAL_NAMES[key] + ' менеджера скоро добавим' : 'Ссылку на ' + SOCIAL_NAMES[key] + ' скоро добавим');
     });
   }
@@ -590,22 +615,22 @@
   /* ---------- картинки слайдера и разделов ---------- */
   function renderArt() {
     $('#heroLooks').innerHTML = look('zip', '#2a2a2a', '#1d1d1d', true) + look('hoodie', '#f1f1ef', '#2a2a2a') + look('puffer', '#3a3a3a', '#9a9a9a', true);
-
-    var items = [['shirt', '#efefed'], ['tee', '#f8f8f7'], ['shirt', '#cfcfcd'], ['shirt', '#e6e6e4'], ['tee', '#8c8c8c'], ['shirt', '#3a3a3a'], ['shirt', '#1d1d1d']];
-    var html = '<path d="M30 46V8M570 46V8" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M22 46H578" stroke="#b4b4b4" stroke-width="7" stroke-linecap="round"/>';
-    items.forEach(function (it, i) {
-      var cx = 130 + i * 57;
-      html += '<g class="hanger" style="--i:' + i + '">' +
-        '<path d="M' + (cx - 7) + ' 40a7 7 0 1 1 7 7v10M' + cx + ' 57L' + (cx - 52) + ' 84H' + (cx + 52) + 'Z" fill="none" stroke="#5a5a5a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
-        garment(it[0], it[1], 'x="' + (cx - 150) + '" y="33" width="300" height="300"') + '</g>';
-    });
-    $('#heroRack').innerHTML = html;
-
-    $('#heroAcc').innerHTML = garment('bag', '#1d1d1d') + garment('wallet', '#3a3a3a') + garment('belt', '#1d1d1d');
+    // слайд 2 — фото вешалки (в разметке), слайд 3 — рюкзак, чемодан и бананка
+    $('#heroAcc').innerHTML = garment('backpack', '#1d1d1d') + garment('suitcase', '#8c8c8c') + garment('waist', '#3a3a3a');
     $('#artClothes').innerHTML = garment('hoodie', '#1d1d1d') + garment('tee', '#f4f4f2') + garment('pants', '#8c8c8c') + garment('shirt', '#3a3a3a');
-    $('#artAcc').innerHTML = [['cap', '#1d1d1d'], ['bag', '#3a3a3a'], ['beanie', '#9a9a9a'], ['wallet', '#1d1d1d'], ['belt', '#3a3a3a']]
+    $('#artAcc').innerHTML = [['cap', '#1d1d1d'], ['backpack', '#3a3a3a'], ['waist', '#9a9a9a'], ['wallet', '#1d1d1d'], ['belt', '#3a3a3a']]
       .map(function (it) { return '<span class="shelf__item">' + garment(it[0], it[1]) + '</span>'; }).join('');
+    // чемоданы рядом, от большого к маленькому
+    $('#artSuit').innerHTML = [['#1d1d1d'], ['#9a9a9a'], ['#3a3a3a']]
+      .map(function (it) { return '<span class="suit__item">' + garment('suitcase', it[0]) + '</span>'; }).join('');
+  }
+  /* ---------- баннер «Акции»: число товаров со скидкой; скидок нет — баннера нет ---------- */
+  function renderPromo() {
+    var box = $('#promo');
+    if (!box) return;
+    var n = products.filter(isSale).length;
+    if (!n) { box.hidden = true; return; }
+    $('#promoCount').textContent = goods(n) + ' со скидкой';
   }
 
   /* ---------- слайдер: автопрокрутка по окончании полоски-прогресса ---------- */
@@ -648,7 +673,8 @@
       hero.addEventListener('mouseenter', function () { pause(true); });
       hero.addEventListener('mouseleave', function () { pause(false); });
     }
-    hero.addEventListener('focusin', function () { pause(true); });
+    // пауза при фокусе — только с клавиатуры: после тапа по точке или стрелке фокус остаётся на кнопке, и слайдер вставал насовсем
+    hero.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) pause(true); });
     hero.addEventListener('focusout', function () { pause(false); });
     document.addEventListener('visibilitychange', function () { pause(document.hidden); });
     hero.addEventListener('keydown', function (e) {
@@ -669,7 +695,7 @@
 
   /* ---------- бегущая строка, бренды, о магазине ---------- */
   function renderTicker() {
-    var words = (data.ticker || []).map(function (w) { return '<span>' + escapeHtml(w) + '</span><i></i>'; }).join('');
+    var words = (data.ticker || []).map(function (w) { return '<span>' + escapeHtml(w) + '</span><svg class="ticker__star"><use href="#i-star"/></svg>'; }).join('');
     if (!words) { $('.ticker').hidden = true; return; }
     // дважды подряд, чтобы лента замыкалась без шва
     $('#ticker').innerHTML = '<div>' + words + words + '</div><div>' + words + words + '</div>';
@@ -810,6 +836,7 @@
     initSlider();
     renderTicker();
     renderTrack('newTrack', products.filter(isNew), 'new');
+    renderPromo();
     renderSectionPreviews();
     renderTrack('hitsTrack', products.filter(isHit), 'hits');
     renderBrands();
@@ -950,24 +977,31 @@
       shown = PAGE;
       update();
     }
+    // категорий почти 30: во «Всех товарах» список не выводим (только уже выбранные — чтобы их можно было снять),
+    // категории появляются, когда выбран раздел во вкладках
     function renderCats() {
       var box = $('#fCats');
       box.textContent = '';
+      var all = st.section === 'all';
       sections.forEach(function (s) {
-        if (st.section !== 'all' && st.section !== s.id) return;
-        if (st.section === 'all') {
+        if (!all && st.section !== s.id) return;
+        var cats = (s.categories || []).filter(function (c) {
+          return (!all || st.cats.indexOf(c.id) >= 0) && products.some(function (p) { return p.category === c.id; });   // категорий без товаров не показываем
+        });
+        if (all && cats.length) {
           var h = document.createElement('li');
           h.className = 'checks__head';
           h.textContent = s.title;
           box.appendChild(h);
         }
-        (s.categories || []).forEach(function (c) {
+        cats.forEach(function (c) {
           if (!products.some(function (p) { return p.category === c.id; })) return;   // категорий без товаров не показываем
           var n = products.filter(function (p) { return p.category === c.id && pass(p, ['cats']); }).length;
           box.appendChild(checkItem(c.title, st.cats.indexOf(c.id) >= 0, n, function (on) { toggleIn(st.cats, c.id, on); }));
         });
       });
       $('#fCatsBox').hidden = !box.querySelector('.check');
+      $('#fCatsHint').hidden = !all;
     }
     function renderSizes() {
       var box = $('#fSizes');
@@ -1050,10 +1084,10 @@
       var onlyFlag = Object.keys(FLAGS).filter(function (f) { return st.flags[f]; });
       var title = sec ? sec.title : onlyFlag.length === 1 ? FLAG_NAMES[onlyFlag[0]] : 'Каталог';
       $('#shopTitle').textContent = title;
-      $('#shopLead').textContent = glue(sec ? sec.text : 'Одежда, сумки и аксессуары магазина ОКЕЙ БРО.');
+      $('#shopLead').textContent = glue(sec ? sec.text : 'Мужская одежда, аксессуары и чемоданы магазина ОКей,Бро.');
       $('#crumbNow').textContent = title === 'Каталог' ? '' : title;
       $('#crumbSep').hidden = title === 'Каталог';
-      document.title = title + ' — ОКЕЙ БРО, одежда и аксессуары в Луганске';
+      document.title = title + ' — ОКей,Бро, магазин мужской одежды в Луганске';
       $$('#nav [data-nav]').forEach(function (a) {
         var on = a.dataset.nav === st.section || (a.dataset.nav === 'new' && !sec && st.flags.new);
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1157,6 +1191,7 @@
 
   /* ---------- запуск ---------- */
   renderStore();
+  initMap();
   renderSocials();
   initFavLink();
   initModal();

@@ -1,4 +1,4 @@
-/* ОКЕЙ БРО — рисунки и значки (SVG-символы) для всех страниц: вставляются в начало <body>, на них ссылаются <use href="#…">.
+/* ОКей,Бро — рисунки и значки (SVG-символы) для всех страниц: вставляются в начало <body>, на них ссылаются <use href="#…">.
    Одежда: цвет — currentColor, швы — переменная --seam, контур светлых вещей — --edge (их задаёт app.js).
    Отдельный JS, а не файл .svg: внешний спрайт не работает, когда сайт открыт двойным кликом (file://). */
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -64,13 +64,69 @@ document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style=
     <path fill="#e9e9e7" style="stroke:rgba(0,0,0,.2);stroke-width:2" d="M44 46H112V70H44Z"/>
     <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M30 60H170Q184 60 184 74V144Q184 158 170 158H30Q16 158 16 144V74Q16 60 30 60Z"/>
     <g style="fill:none;stroke:var(--seam);stroke-width:2;stroke-dasharray:5 5;stroke-linejoin:round"><path d="M28 72H172V146H28Z"/></g>
-    <path fill="currentColor" style="stroke:var(--seam);stroke-width:2.5;stroke-linejoin:round" d="M124 88H184V128H124Q112 128 112 116V100Q112 88 124 88Z"/>
-    <circle cx="130" cy="108" r="6" style="fill:var(--seam)"/>
+    <path fill="currentColor" style="stroke:var(--seam);stroke-width:2.5;stroke-linejoin:round" d="M124 88H168Q176 88 176 96V120Q176 128 168 128H124Q112 128 112 116V100Q112 88 124 88Z"/>
+    <circle cx="128" cy="108" r="6" style="fill:var(--seam)"/>
+  </symbol>
+  <symbol id="g-polo" viewBox="0 0 200 200">
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M70 30Q100 52 130 30L152 37 184 64 166 94 148 84V178H52V84L34 94 16 64 48 37Z"/>
+    <path fill="#000" fill-opacity=".14" style="stroke:var(--seam);stroke-width:2.5;stroke-linejoin:round" d="M70 30 100 46 130 30 136 40 112 58 100 50 88 58 64 40Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M100 50V86M60 41 52 84M140 41 148 84M52 170H148M24 78 39 70M176 78 161 70"/></g>
+    <g style="fill:var(--seam)"><circle cx="100" cy="64" r="2.8"/><circle cx="100" cy="78" r="2.8"/></g>
+  </symbol>
+  <symbol id="g-shorts" viewBox="0 0 200 200">
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M56 44H144L158 140H110L100 98 90 140H42Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M56 56H144M100 56V86M44 130H90M110 130H156M72 44V56M128 44V56M58 72Q66 86 80 84M142 72Q134 86 120 84"/></g>
+  </symbol>
+  <symbol id="g-vest" viewBox="0 0 200 200">
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M70 26 100 40 130 26 150 40Q138 68 148 96V182H52V96Q62 68 50 40Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M100 40V182M53 102H147M53 128H147M53 154H147M66 76H134"/></g>
+  </symbol>
+  <symbol id="g-backpack" viewBox="0 0 200 200">
+    <path d="M84 42Q100 20 116 42" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M56 76Q56 40 100 40Q144 40 144 76V164Q144 178 130 178H70Q56 178 56 164Z"/>
+    <path fill="currentColor" style="stroke:var(--seam);stroke-width:2.5;stroke-linejoin:round" d="M80 114H120Q132 114 132 126V160Q132 170 122 170H78Q68 170 68 160V126Q68 114 80 114Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M64 80Q100 60 136 80M76 128H124"/></g>
+  </symbol>
+  <symbol id="g-waist" viewBox="0 0 200 200">
+    <path d="M8 96Q100 72 192 96" fill="none" stroke="#5a5a5a" stroke-width="6" stroke-linecap="round"/>
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M40 104Q40 80 64 78H136Q160 80 160 104V124Q160 150 134 152H66Q40 150 40 124Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M50 104Q100 92 150 104M58 126Q100 134 142 126"/></g>
+  </symbol>
+  <symbol id="g-briefcase" viewBox="0 0 200 200">
+    <path d="M80 60V46Q80 38 88 38H112Q120 38 120 46V60" fill="none" stroke="currentColor" stroke-width="7"/>
+    <rect x="30" y="58" width="140" height="110" rx="10" fill="currentColor" style="stroke:var(--edge,none);stroke-width:2"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round"><path d="M30 100H170"/></g>
+    <g style="fill:var(--seam)"><rect x="56" y="94" width="14" height="16" rx="2"/><rect x="130" y="94" width="14" height="16" rx="2"/></g>
+  </symbol>
+  <symbol id="g-duffel" viewBox="0 0 200 200">
+    <path d="M70 88Q70 52 100 52Q130 52 130 88" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M26 108Q26 86 48 86H152Q174 86 174 108V150Q174 170 154 170H46Q26 170 26 150Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M50 88V168M150 88V168M50 98H150"/></g>
+  </symbol>
+  <symbol id="g-socks" viewBox="0 0 200 200">
+    <g opacity=".55"><path fill="currentColor" d="M98 30H132V112Q132 120 138 126L164 146Q174 156 164 166Q156 174 144 168L106 144Q98 138 98 128Z"/></g>
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M60 22H96V114Q96 122 102 128L130 148Q140 158 130 168Q122 176 110 170L68 146Q60 140 60 130Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round"><path d="M60 36H96M60 44H96"/></g>
+  </symbol>
+  <symbol id="g-underwear" viewBox="0 0 200 200">
+    <path fill="currentColor" style="stroke:var(--edge,none);stroke-width:2;stroke-linejoin:round" d="M44 52H156V72L150 150H112L100 116 88 150H50L44 72Z"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M45 72H155M100 72V112M52 140H88M112 140H148"/></g>
+  </symbol>
+  <symbol id="g-suitcase" viewBox="0 0 200 200">
+    <path d="M84 40V26Q84 20 90 20H110Q116 20 116 26V40" fill="none" stroke="currentColor" stroke-width="7"/>
+    <rect x="50" y="38" width="100" height="138" rx="16" fill="currentColor" style="stroke:var(--edge,none);stroke-width:2"/>
+    <g style="fill:none;stroke:var(--seam);stroke-width:2.5;stroke-linecap:round"><path d="M72 54V160M88 54V160M112 54V160M128 54V160"/></g>
+    <g fill="#5a5a5a"><circle cx="66" cy="183" r="7"/><circle cx="134" cy="183" r="7"/></g>
   </symbol>
 
   <symbol id="i-telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
   <symbol id="i-vk" viewBox="0 0 24 24"><path fill="currentColor" d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.391 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.864-.525-2.05-1.727-1.033-1-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4.03 8.57 4.03 8.096c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.677.863 2.49 2.303 4.675 2.896 4.675.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.204.17-.407.44-.407h2.744c.373 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.254-1.406 2.151-3.574 2.151-3.574.119-.254.322-.491.763-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.05.17.49-.085.744-.576.744z"/></symbol>
-  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.5 4-2 1.3a11 11 0 0 0 6.5 6.5l1.3-2 4 1.5v2.6c0 1.2-1 2.1-2.2 2A16.5 16.5 0 0 1 4.6 5.7c-.1-1.2.8-2.2 2-2.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z M9 4v13.5M15 6.5V20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <!-- фирменный знак с ярлыка ОКей,Бро: четырёхконечная звезда -->
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.9 7.4 15.6 10.8 24 12 15.6 13.2 12.9 16.6 12 24 11.1 16.6 8.4 13.2 0 12 8.4 10.8 11.1 7.4 12 0Z"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.4-9.4C1.3 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.4 0 5.7 3.1 4.4 6.6-1.8 4.8-9.4 9.4-9.4 9.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>

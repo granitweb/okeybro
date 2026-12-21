@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ОКЕЙ БРО — одежда, сумки и аксессуары в Луганске, ТЦ «Кристалл», 3 этаж</title>
-  <meta name="description" content="ОКЕЙ БРО — магазин одежды и аксессуаров в Луганске: худи, футболки, брюки, верхняя одежда, сумки, ремни и кошельки. ТЦ «Кристалл», 3 этаж.">
+  <title>ОКей,Бро — магазин мужской одежды в Луганске, ул. Советская, 73, ТЦ «Кристалл»</title>
+  <meta name="description" content="ОКей,Бро — магазин мужской одежды в Луганске: футболки, джинсы, худи, куртки, спортивные костюмы, сумки, рюкзаки, ремни, портмоне и чемоданы. Ул. Советская, 73, ТЦ «Кристалл», 3 этаж.">
   <meta name="theme-color" content="#ffffff">
   <!-- демо для показа клиенту: не индексировать (убрать при запуске на своём домене) -->
   <meta name="robots" content="noindex, nofollow">
@@ -13,9 +13,10 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=5">
   <meta property="og:image" content="https://granitweb.github.io/okeybro/assets/img/og.png">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="ОКЕЙ БРО">
-  <meta property="og:title" content="ОКЕЙ БРО — одежда и аксессуары в Луганске">
-  <meta property="og:description" content="Одежда, сумки, ремни и кошельки. ТЦ «Кристалл», 3 этаж.">
+  <meta property="og:site_name" content="ОКей,Бро">
+  <meta property="og:title" content="ОКей,Бро — магазин мужской одежды в Луганске">
+  <meta property="og:description" content="Больше, чем просто одежда. Ул. Советская, 73, ТЦ «Кристалл», 3 этаж.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ClothingStore","name":"ОКей,Бро","description":"Магазин мужской одежды, аксессуаров и чемоданов","telephone":"+79591352665","address":{"@type":"PostalAddress","streetAddress":"ул. Советская, 73, ТЦ «Кристалл», 3 этаж","addressLocality":"Луганск","addressCountry":"RU"},"geo":{"@type":"GeoCoordinates","latitude":48.56924,"longitude":39.316008},"sameAs":["https://vk.ru/okey_bbro","https://t.me/okkey_bro","https://www.tiktok.com/@okeyy.bro_lg"]}</script>
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- до отрисовки: motion — анимации. ?motion=off — выключить в этом браузере, ?motion=on — включить обратно -->
@@ -27,15 +28,17 @@
         if (/[?&]motion=on/.test(location.search)) localStorage.removeItem('okeybro:motion');
         off = localStorage.getItem('okeybro:motion') === 'off';
       } catch (e) {}
+      // в системе включено «уменьшить движение» — без анимаций (?motion=on — включить всё равно)
+      if (!/[?&]motion=on/.test(location.search) && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) off = true;
       if (!off) d.classList.add('motion');
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=5">
-  <script src="assets/js/sprite.js?v=5" defer></script>
-  <script src="data/content.js?v=5" defer></script>
-  <script src="data/products.js?v=5" defer></script>
-  <script src="assets/js/app.js?v=5" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=7">
+  <script src="assets/js/sprite.js?v=7" defer></script>
+  <script src="data/content.js?v=7" defer></script>
+  <script src="data/products.js?v=7" defer></script>
+  <script src="assets/js/app.js?v=7" defer></script>
 </head>
 <body data-page="home">
 
@@ -45,8 +48,8 @@
 <p class="demo">Демо-версия сайта: товары, цены и&nbsp;тексты — примеры</p>
 
 <div class="strip">
-  <p><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span data-store="place">ТЦ «Кристалл», 3 этаж</span> · <span data-store="city">г. Луганск</span></p>
-  <p class="strip__hint">Доставка по&nbsp;Луганску и&nbsp;Луганской области</p>
+  <p><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span class="strip__street"><span data-store="street">ул. Советская, 73</span> · </span><span data-store="place">ТЦ «Кристалл», 3 этаж</span></p>
+  <p class="strip__hint"><span data-store-row><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span data-store="hours"></span></span><a class="strip__tel" data-store-row data-store="phone"></a></p>
 </div>
 
 <!-- ============ ШАПКА (одинаковая в index.html и catalog.html — менять в обоих) ============ -->
@@ -56,12 +59,13 @@
       <button class="burger" id="burger" type="button" aria-controls="nav" aria-expanded="false"><span class="sr">Меню</span><i></i><i></i></button>
       <nav class="bar__nav" id="nav" aria-label="Разделы">
         <a href="catalog.html?section=clothes" data-nav="clothes">Одежда</a>
-        <a href="catalog.html?section=acc" data-nav="acc">Сумки и&nbsp;аксессуары</a>
+        <a href="catalog.html?section=acc" data-nav="acc">Аксессуары</a>
+        <a href="catalog.html?section=suitcases" data-nav="suitcases">Чемоданы</a>
         <a href="catalog.html?new=1" data-nav="new">Новинки</a>
         <a href="index.html#contact">Где нас найти</a>
         <div class="socials bar__socials-m" role="group" aria-label="Мы в соцсетях">
-          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
-          <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
+          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
           <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
         </div>
       </nav>
@@ -69,8 +73,8 @@
     <a class="brand" href="index.html"><svg class="brand__mark" viewBox="0 0 608.29 95.02" width="192" height="30" role="img" aria-label="ОКей,Бро — на главную"><use href="#logo"/></svg></a>
     <div class="bar__right">
       <div class="socials bar__socials" role="group" aria-label="Мы в соцсетях">
-        <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
-        <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+        <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
+        <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
         <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
       </div>
       <button class="icon-btn" id="searchOpen" type="button" aria-label="Поиск" aria-controls="searchBar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -81,7 +85,7 @@
   <form class="searchbar" id="searchBar" action="catalog.html" role="search" hidden>
     <div class="wrap searchbar__in">
       <svg class="searchbar__ico" aria-hidden="true"><use href="#i-search"/></svg>
-      <input type="search" name="q" id="searchInput" placeholder="Найти: худи, ремень, кошелёк…" autocomplete="off" aria-label="Поиск по товарам">
+      <input type="search" name="q" id="searchInput" placeholder="Найти: худи, джинсы, чемодан…" autocomplete="off" aria-label="Поиск по товарам">
       <button class="btn btn--ink searchbar__go" type="submit">Найти</button>
       <button class="searchbar__close" id="searchClose" type="button" aria-label="Закрыть поиск"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
@@ -97,12 +101,12 @@
       <!-- 1: огромное слово и три образа, как манекены -->
       <article class="slide slide--brand is-active" aria-roledescription="слайд" aria-label="1 из 3">
         <div class="wrap slide__in">
-          <svg class="giant" viewBox="0 0 608.29 95.02" aria-hidden="true" data-logo></svg>
+          <svg class="giant" viewBox="-2 -2 612.29 99.02" aria-hidden="true" data-logo></svg>
           <div class="slide__grid">
             <div class="slide__text">
-              <p class="tag"><i></i>Одежда и&nbsp;аксессуары · Луганск</p>
-              <h1 class="slide__title">Одежда на&nbsp;каждый день</h1>
-              <p class="slide__lead">Худи, футболки, брюки, сумки, ремни и&nbsp;кошельки. <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</p>
+              <p class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Больше, чем просто одежда</p>
+              <h1 class="slide__title">Магазин мужской одежды в&nbsp;Луганске</h1>
+              <p class="slide__lead">Одежда, аксессуары и&nbsp;чемоданы. <span data-store="street">ул. Советская, 73</span>, <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</p>
               <div class="actions">
                 <a class="btn btn--ink" href="catalog.html">Смотреть каталог <span aria-hidden="true">→</span></a>
                 <a class="btn btn--line" href="#contact">Как нас найти</a>
@@ -112,26 +116,26 @@
           </div>
         </div>
       </article>
-      <!-- 2: вешалка -->
+      <!-- 2: фото вешалки с вещами магазина (с флаера клиента), тексты — с флаера -->
       <article class="slide" aria-roledescription="слайд" aria-label="2 из 3">
         <div class="wrap slide__in slide__in--split">
           <div class="slide__text">
-            <p class="tag"><i></i>Новое поступление</p>
-            <h2 class="slide__title slide__title--big">Собери образ за&nbsp;пять минут</h2>
-            <p class="slide__lead">Базовые вещи спокойных цветов — легко сочетаются между собой.</p>
+            <p class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Стиль · люди · город</p>
+            <h2 class="slide__title slide__title--big">Новая глава твоего гардероба</h2>
+            <p class="slide__lead">Актуальные силуэты, базовые вещи, внимание к&nbsp;деталям.</p>
             <div class="actions"><a class="btn btn--ink" href="catalog.html?new=1">Смотреть новинки <span aria-hidden="true">→</span></a></div>
           </div>
-          <div class="slide__art"><svg class="rack" id="heroRack" viewBox="0 0 600 360" role="img" aria-label="Вешалка с одеждой"></svg></div>
+          <div class="slide__art slide__photo"><img src="assets/img/photos/rack.webp" width="1054" height="790" alt="Футболки, бомбер и джинсы на вешалке" loading="lazy" decoding="async"></div>
         </div>
       </article>
-      <!-- 3: сумки и аксессуары -->
+      <!-- 3: аксессуары и чемоданы -->
       <article class="slide" aria-roledescription="слайд" aria-label="3 из 3">
         <div class="wrap slide__in slide__in--split">
           <div class="slide__text">
-            <p class="tag"><i></i>Сумки и&nbsp;аксессуары</p>
-            <h2 class="slide__title slide__title--big">Детали, которые делают образ</h2>
-            <p class="slide__lead">Сумки, ремни, кошельки и&nbsp;головные уборы.</p>
-            <div class="actions"><a class="btn btn--ink" href="catalog.html?section=acc">Смотреть аксессуары <span aria-hidden="true">→</span></a></div>
+            <p class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Аксессуары и&nbsp;чемоданы</p>
+            <h2 class="slide__title slide__title--big">Твой стиль всегда рядом</h2>
+            <p class="slide__lead">Сумки, бананки, рюкзаки, ремни, портмоне — и&nbsp;чемоданы для поездок.</p>
+            <div class="actions"><a class="btn btn--ink" href="catalog.html?section=acc">Аксессуары <span aria-hidden="true">→</span></a><a class="btn btn--line" href="catalog.html?section=suitcases">Чемоданы</a></div>
           </div>
           <div class="slide__art art-acc" id="heroAcc"></div>
         </div>
@@ -150,9 +154,9 @@
   <!-- бегущая строка: слова из content.js (ticker) -->
   <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
 
-  <!-- ============ ДВА РАЗДЕЛА: ОДЕЖДА / СУМКИ И АКСЕССУАРЫ ============ -->
+  <!-- ============ ТРИ РАЗДЕЛА: ОДЕЖДА / АКСЕССУАРЫ / ЧЕМОДАНЫ ============ -->
   <section class="sec" aria-label="Разделы магазина">
-    <div class="wrap split">
+    <div class="wrap split split--3">
       <a class="split__tile" href="catalog.html?section=clothes" data-reveal>
         <span class="split__art split__art--flat" id="artClothes"></span>
         <span class="split__cap">
@@ -164,8 +168,16 @@
       <a class="split__tile" href="catalog.html?section=acc" data-reveal>
         <span class="split__art split__art--shelf" id="artAcc"></span>
         <span class="split__cap">
-          <span class="split__title">Сумки и&nbsp;аксессуары</span>
+          <span class="split__title">Аксессуары</span>
           <span class="split__count" data-count="acc"></span>
+          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
+      <a class="split__tile" href="catalog.html?section=suitcases" data-reveal>
+        <span class="split__art split__art--suit" id="artSuit"></span>
+        <span class="split__cap">
+          <span class="split__title">Чемоданы</span>
+          <span class="split__count" data-count="suitcases"></span>
           <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
         </span>
       </a>
@@ -184,6 +196,23 @@
         </div>
       </header>
       <div class="track" id="newTrack" role="region" aria-label="Новинки" tabindex="0" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- ============ АКЦИИ: фото худи с биркой «Акции» (из оформления ВК клиента) → товары со скидкой; скидок нет — блок скрыт ============ -->
+  <section class="sec" id="promo" aria-labelledby="promoTitle">
+    <div class="wrap">
+      <a class="promo" href="catalog.html?sale=1" data-reveal>
+        <picture class="promo__pic">
+          <img src="assets/img/photos/promo-1600.webp" srcset="assets/img/photos/promo-800.webp 800w, assets/img/photos/promo-1600.webp 1600w" sizes="(max-width: 1240px) 100vw, 1200px" width="1600" height="900" alt="" loading="lazy" decoding="async">
+        </picture>
+        <span class="promo__cap">
+          <span class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Акции</span>
+          <span class="promo__title" id="promoTitle">Скидки недели</span>
+          <span class="promo__count" id="promoCount"></span>
+          <span class="btn btn--white">Смотреть <span aria-hidden="true">→</span></span>
+        </span>
+      </a>
     </div>
   </section>
 
@@ -216,7 +245,7 @@
   <!-- ============ МАНИФЕСТ ============ -->
   <section class="manifest" aria-label="О магазине">
     <div class="wrap">
-      <p class="manifest__text" id="manifest">ОКЕЙ БРО — это когда собрался за&nbsp;пять минут и&nbsp;выглядишь <em>как надо</em>. Простые вещи, которые хочется <em>носить каждый день</em>.</p>
+      <p class="manifest__text" id="manifest">ОКей,Бро — <em>больше, чем просто одежда</em>. Стиль, люди, город: актуальные силуэты, базовые вещи и&nbsp;<em>внимание к&nbsp;деталям</em>.</p>
     </div>
   </section>
 
@@ -268,11 +297,8 @@
         <div class="contact__side">
           <div>
             <p class="label">Где нас найти</p>
-            <p class="contact__addr"><span data-store="place">ТЦ «Кристалл», 3 этаж</span><br><span data-store="city">г. Луганск</span></p>
-            <p class="contact__extra" id="storeExtra"></p>
-          </div>
-          <div class="actions">
-            <a class="btn btn--white" id="mapLink" target="_blank" rel="noopener">Как добраться <span aria-hidden="true">→</span></a>
+            <p class="contact__addr"><span data-store="street">ул. Советская, 73</span><br><span data-store="place">ТЦ «Кристалл», 3 этаж</span></p>
+            <p class="contact__extra"><span data-store="city">г. Луганск</span><span data-store-row><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Режим работы: <span data-store="hours"></span></span><span data-store-row><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><a data-store="phone"></a></span></p>
           </div>
           <div>
             <p class="label">Написать менеджеру</p>
@@ -280,6 +306,22 @@
               <a class="soc-big" data-manager="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a>
               <a class="soc-big" data-manager="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
             </div>
+          </div>
+          <div>
+            <p class="label">Мы в соцсетях</p>
+            <p class="contact__links"><a data-social="telegram" target="_blank" rel="noopener">Telegram-канал</a><a data-social="vk" target="_blank" rel="noopener">ВКонтакте</a><a data-social="tiktok" target="_blank" rel="noopener">TikTok</a></p>
+            <p class="contact__links contact__links--sub">«Рюкзак Луганский» — сумки и&nbsp;рюкзаки:<br><a data-rukzak="telegram" target="_blank" rel="noopener">Telegram</a><a data-rukzak="vk" target="_blank" rel="noopener">ВКонтакте</a></p>
+          </div>
+        </div>
+        <!-- карта: заглушка, сам iframe Яндекса — по кнопке (app.js → initMap) -->
+        <div class="map">
+          <div class="map__box" id="mapBox">
+            <span class="map__pin"><svg aria-hidden="true"><use href="#i-pin"/></svg></span>
+            <p class="map__addr"><span data-store="street">ул. Советская, 73</span>, <span data-store="place">ТЦ «Кристалл», 3 этаж</span></p>
+            <button class="btn btn--white" id="mapShow" type="button"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Показать карту</button>
+          </div>
+          <div class="map__go">
+            <a class="btn btn--line-white" data-map="yandex" target="_blank" rel="noopener">Открыть в&nbsp;Яндекс Картах <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
@@ -290,7 +332,7 @@
   <section class="about" aria-labelledby="aboutTitle">
     <div class="wrap">
       <div class="about__box">
-        <h2 class="about__title" id="aboutTitle">Магазин одежды и&nbsp;аксессуаров ОКЕЙ БРО в&nbsp;Луганске</h2>
+        <h2 class="about__title" id="aboutTitle">Магазин мужской одежды ОКей,Бро в&nbsp;Луганске</h2>
         <div class="about__text" id="aboutText"></div>
         <button class="about__more" id="aboutMore" type="button" aria-expanded="false">Показать полностью</button>
       </div>
@@ -305,11 +347,11 @@
     <div class="foot__cols">
       <div class="foot__brand">
         <a class="brand brand--foot" href="index.html"><svg class="brand__mark" viewBox="0 0 608.29 95.02" width="240" height="38" role="img" aria-label="ОКей,Бро — на главную"><use href="#logo"/></svg></a>
-        <p>Магазин одежды и&nbsp;аксессуаров в&nbsp;Луганске</p>
+        <p>Магазин мужской одежды в&nbsp;Луганске. Больше, чем просто одежда</p>
       </div>
       <nav class="foot__col" aria-label="Каталог">
         <p class="foot__h">Каталог</p>
-        <a href="catalog.html?section=clothes">Одежда</a><a href="catalog.html?section=acc">Сумки и&nbsp;аксессуары</a><a href="catalog.html?new=1">Новинки</a><a href="catalog.html">Все товары</a>
+        <a href="catalog.html?section=clothes">Одежда</a><a href="catalog.html?section=acc">Аксессуары</a><a href="catalog.html?section=suitcases">Чемоданы</a><a href="catalog.html?sale=1" data-sale-link>Акции</a><a href="catalog.html?new=1">Новинки</a>
       </nav>
       <nav class="foot__col" aria-label="Покупателям">
         <p class="foot__h">Покупателям</p>
@@ -317,18 +359,20 @@
       </nav>
       <div class="foot__col">
         <p class="foot__h">Контакты</p>
-        <p><span data-store="place">ТЦ «Кристалл», 3 этаж</span>,<br><span data-store="city">г. Луганск</span></p>
+        <p><span data-store="city">г. Луганск</span>, <span data-store="street">ул. Советская, 73</span>,<br><span data-store="place">ТЦ «Кристалл», 3 этаж</span></p>
+        <p data-store-row>Режим работы: <span data-store="hours"></span></p>
+        <a class="foot__tel" data-store="phone"></a>
         <div class="socials socials--light" role="group" aria-label="Мы в соцсетях">
-          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram</span></a>
-          <a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
+          <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
+          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
           <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
         </div>
       </div>
     </div>
     <svg class="foot__word" viewBox="0 0 608.29 95.02" aria-hidden="true" data-logo></svg>
     <div class="foot__row">
-      <span>© <span id="year">2026</span> ОКЕЙ БРО</span>
-      <span>* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России.</span>
+      <span>© <span id="year">2026</span> ОКей,Бро</span>
+      <span>Сумки и&nbsp;рюкзаки — «Рюкзак Луганский»: <a data-rukzak="telegram" target="_blank" rel="noopener">Telegram</a> · <a data-rukzak="vk" target="_blank" rel="noopener">ВКонтакте</a></span>
       <a href="#main">Наверх ↑</a>
     </div>
   </div>
@@ -384,6 +428,7 @@
       <a class="btn btn--ink" data-manager="vk" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a>
     </div>
     <p class="order__hint">При нажатии сообщение скопируется — вставьте его в&nbsp;чат. Оплачивать на&nbsp;сайте ничего не нужно.</p>
+    <p class="order__call" data-store-row><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Или позвоните: <a data-store="phone"></a></p>
   </div>
 </dialog>
 
