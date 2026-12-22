@@ -30,6 +30,7 @@ window.OKEYBRO = {
     telegram: 'https://t.me/okkey_bro',    // канал: написать в него нельзя — для «Купить» есть manager
     vk: 'https://vk.ru/okey_bbro',
     tiktok: 'https://www.tiktok.com/@okeyy.bro_lg',
+    instagram: 'https://www.instagram.com/okey_bro_lg',   // в подвале — сноска про Meta (принято в РФ)
   },
 
   /* «Рюкзак Луганский» — сумки и рюкзаки того же магазина (ссылки из ТЗ): в разделе «Аксессуары» и в контактах */

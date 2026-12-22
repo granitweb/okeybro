@@ -28,11 +28,13 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=7">
-  <script src="assets/js/sprite.js?v=7" defer></script>
-  <script src="data/content.js?v=7" defer></script>
-  <script src="data/products.js?v=7" defer></script>
-  <script src="assets/js/app.js?v=7" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=202612221532">
+  <script src="assets/js/sprite.js?v=202612221532" defer></script>
+  <script src="data/content.js?v=202612221532" defer></script>
+  <script src="data/settings.js?v=202612221532" defer></script>
+  <script src="data/products.js?v=202612221532" defer></script>
+  <script src="data/shop.js?v=202612221532" defer></script>
+  <script src="assets/js/app.js?v=202612221532" defer></script>
 </head>
 <body data-page="catalog">
 
@@ -58,7 +60,7 @@
         <a href="index.html#contact">Где нас найти</a>
         <div class="socials bar__socials-m" role="group" aria-label="Мы в соцсетях">
           <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
-          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
+          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a><a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
           <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
         </div>
       </nav>
@@ -67,7 +69,7 @@
     <div class="bar__right">
       <div class="socials bar__socials" role="group" aria-label="Мы в соцсетях">
         <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
-        <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
+        <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a><a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
         <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
       </div>
       <button class="icon-btn" id="searchOpen" type="button" aria-label="Поиск" aria-controls="searchBar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -188,7 +190,7 @@
         <a class="foot__tel" data-store="phone"></a>
         <div class="socials socials--light" role="group" aria-label="Мы в соцсетях">
           <a class="soc" data-social="telegram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span class="sr">Telegram-канал</span></a>
-          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a>
+          <a class="soc" data-social="tiktok" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-tiktok"/></svg><span class="sr">TikTok</span></a><a class="soc" data-social="instagram" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-instagram"/></svg><span class="sr">Instagram*</span></a>
           <a class="soc" data-social="vk" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-vk"/></svg><span class="sr">ВКонтакте</span></a>
         </div>
       </div>
@@ -198,6 +200,7 @@
       <span>© <span id="year">2026</span> ОКей,Бро</span>
       <span>Сумки и&nbsp;рюкзаки — «Рюкзак Луганский»: <a data-rukzak="telegram" target="_blank" rel="noopener">Telegram</a> · <a data-rukzak="vk" target="_blank" rel="noopener">ВКонтакте</a></span>
       <a href="#main">Наверх ↑</a>
+      <span class="foot__meta">* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России.</span>
     </div>
   </div>
 </footer>
@@ -215,6 +218,7 @@
       <p class="badge" id="pBadge"></p>
       <h2 class="modal__title" id="pTitle"></h2>
       <p class="modal__price" id="pPrice"></p>
+      <p class="modal__sku" id="pSku" hidden></p>
       <div id="pColorsBox"><p class="label">Цвет: <b id="pColorName"></b></p><ul class="pick pick--colors" id="pColors"></ul></div>
       <div id="pSizesBox"><p class="label">Размер: <b id="pSizeName"></b></p><ul class="pick" id="pSizes"></ul></div>
       <!-- оплаты на сайте нет: обе кнопки открывают окно заказа с контактами менеджера -->
@@ -222,6 +226,11 @@
         <button class="btn btn--ink" type="button" data-order="buy">Купить</button>
         <button class="btn btn--line" type="button" data-order="delivery"><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg>Заказать доставку</button>
         <button class="icon-btn modal__fav" type="button" id="pFav"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="sr">В избранное</span></button>
+      </div>
+      <!-- статус «нет в наличии» из админки: вместо кнопок покупки -->
+      <div class="modal__out" id="pOut" hidden>
+        <p>Сейчас нет в&nbsp;наличии. Напишите менеджеру — подскажем, когда будет, или предложим похожее.</p>
+        <button class="btn btn--ink" type="button" data-order="ask">Спросить о&nbsp;поступлении</button>
       </div>
       <p class="modal__ship"><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg><span>Доставка <span data-delivery="area">по Луганску и Луганской области</span>. Самовывоз — <span data-store="place">ТЦ «Кристалл», 3 этаж</span>.</span></p>
       <p class="modal__desc" id="pDesc"></p>

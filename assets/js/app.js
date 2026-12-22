@@ -4,12 +4,65 @@
 (function () {
   'use strict';
 
-  var data = window.OKEYBRO || {};
+  /* ---------- данные: content.js + настройки из админки (settings.js) поверх ----------
+     объекты — по ключам (store, socials, colors…), списки — целиком; разделы — из настроек, но категории из content.js,
+     которых там нет (добавили позже), дописываются в свой раздел. Так же склеивают admin.js и tools/admin_server.py */
+  function mergeSettings(base, over) {
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(over).forEach(function (k) {
+      var b = base[k], o = over[k];
+      if (o && typeof o === 'object' && !Array.isArray(o) && b && typeof b === 'object' && !Array.isArray(b)) {
+        out[k] = {};
+        Object.keys(b).forEach(function (x) { out[k][x] = b[x]; });
+        Object.keys(o).forEach(function (x) { out[k][x] = o[x]; });
+      } else out[k] = o;
+    });
+    if (Array.isArray(over.sections) && Array.isArray(base.sections)) {
+      var have = {};
+      out.sections = over.sections.map(function (s) {
+        var c = (s.categories || []).slice();
+        c.forEach(function (x) { have[x.id] = true; });
+        return { id: s.id, title: s.title, text: s.text, icon: s.icon, categories: c };
+      });
+      base.sections.forEach(function (bs) {
+        var s = out.sections.filter(function (x) { return x.id === bs.id; })[0];
+        if (s) (bs.categories || []).forEach(function (c) { if (!have[c.id]) s.categories.push(c); });
+      });
+    }
+    return out;
+  }
+  var data = mergeSettings(window.OKEYBRO || {}, window.OKEYBRO_SETTINGS || {});
   var store = data.store || {};
   var socials = data.socials || {};
   var sections = data.sections || [];
   var colorMap = data.colors || {};
-  var products = (window.OKEYBRO_PRODUCTS || []).filter(function (p) { return p && p.id != null && p.title; });
+  /* товары: канал (products.js, пишет tg_sync) + правки из админки (shop.js → edits) + добавленные вручную (shop.js → manual).
+     status: active | hidden (не на сайте) | soldout (нет в наличии). Закреплённые (pin) — первыми, нет в наличии — в конце */
+  var EDIT_FIELDS = ['title', 'category', 'price', 'oldPrice', 'badge', 'colors', 'sizes', 'description', 'photos', 'thumb', 'sku', 'status', 'pin'];   // как в tools/admin_server.py
+  var products = (function () {
+    var shop = window.OKEYBRO_SHOP || {};
+    var edits = shop.edits || {};
+    var channel = (window.OKEYBRO_PRODUCTS || []).map(function (p) {
+      var e = p && edits[String(p.id)];
+      if (!e) return p;
+      var q = {};
+      Object.keys(p).forEach(function (k) { q[k] = p[k]; });
+      // правка цены сделана при другой цене в канале (её с тех пор поменяли) — действует цена канала
+      var stale = ('priceWas' in e && Number(e.priceWas) !== Number(p.price || 0)) || ('oldPriceWas' in e && Number(e.oldPriceWas) !== Number(p.oldPrice || 0));
+      EDIT_FIELDS.forEach(function (k) {
+        if (stale && (k === 'price' || k === 'oldPrice')) return;
+        if (k in e) q[k] = e[k];
+      });
+      return q;
+    });
+    var manual = (shop.manual || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    var all = manual.concat(channel).filter(function (p) { return p && p.id != null && p.title && p.status !== 'hidden'; });
+    function rank(p) { return p.pin ? 0 : p.status === 'soldout' ? 2 : 1; }
+    return all.map(function (p, i) { return [p, i]; })
+      .sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; })
+      .map(function (x) { return x[0]; });
+  })();
   var root = document.documentElement;
   var page = document.body.dataset.page;
   var startProduct = new URLSearchParams(location.search).get('p');   // запоминаем до того, как каталог перепишет адрес
@@ -45,10 +98,11 @@
   function catTitle(p) { var c = catById[p.category]; return c ? c.title : ''; }
   function colorHex(name) { return /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(name || '') ? name : colorMap[name] || '#9a9a9a'; }
   var NEW_MS = (Number(data.newDays) || 14) * 864e5;
-  function isNew(p) { return p.badge === 'Новинка' || (!p.badge && p.date && Date.now() - Date.parse(p.date) < NEW_MS); }
-  function isHit(p) { return p.badge === 'Хит'; }
-  function isSale(p) { return Number(p.oldPrice) > Number(p.price) && Number(p.price) > 0; }
-  function badgeOf(p) { return p.badge || (isNew(p) ? 'Новинка' : ''); }
+  function isOut(p) { return p.status === 'soldout'; }
+  function isNew(p) { return !isOut(p) && (p.badge === 'Новинка' || (!p.badge && p.date && Date.now() - Date.parse(p.date) < NEW_MS)); }
+  function isHit(p) { return !isOut(p) && p.badge === 'Хит'; }
+  function isSale(p) { return !isOut(p) && Number(p.oldPrice) > Number(p.price) && Number(p.price) > 0; }
+  function badgeOf(p) { return isOut(p) ? 'Нет в наличии' : p.badge || (isNew(p) ? 'Новинка' : ''); }
   function cover(p) { return p.thumb || (p.photos || [])[0] || ''; }
   function safeUrl(u) { return /^(assets\/|https:\/\/)/.test(u || '') ? u : ''; }
   // порядок в файле — от новых к старым (так пишет синхронизация)
@@ -107,7 +161,7 @@
   }
 
   /* ---------- магазин и соцсети ---------- */
-  var SOCIAL_NAMES = { telegram: 'Telegram', vk: 'ВКонтакте', tiktok: 'TikTok' };
+  var SOCIAL_NAMES = { telegram: 'Telegram', vk: 'ВКонтакте', tiktok: 'TikTok', instagram: 'Instagram' };
   // точка магазина на карте (content.js → store.lat / store.lon)
   var hasPoint = isFinite(store.lat) && isFinite(store.lon) && store.lat && store.lon;
   var point = hasPoint ? store.lon + ',' + store.lat : '';
@@ -180,8 +234,10 @@
   }
 
   /* ---------- избранное: хранится в этом браузере ---------- */
+  // в хранилище — все id, в счётчике — только те, что сейчас на сайте: скрытый в админке товар вернётся — вернётся и в избранное
   var favs = [];
-  try { favs = JSON.parse(localStorage.getItem('okeybro:fav') || '[]').filter(function (id) { return products.some(function (p) { return p.id === id; }); }); } catch (e) {}
+  try { favs = JSON.parse(localStorage.getItem('okeybro:fav') || '[]').filter(function (id) { return typeof id === 'number' || typeof id === 'string'; }); } catch (e) {}
+  function liveFavs() { return favs.filter(function (id) { return products.some(function (p) { return p.id === id; }); }); }
   var favListeners = [];
   function isFav(id) { return favs.indexOf(id) >= 0; }
   function toggleFav(id) {
@@ -200,14 +256,15 @@
   }
   function updateFavCount() {
     var b = $('#favCount');
-    b.textContent = favs.length;
-    b.hidden = !favs.length;
-    $('#favOpen').setAttribute('aria-label', 'Избранное' + (favs.length ? ': ' + favs.length : ''));
+    var n = liveFavs().length;
+    b.textContent = n;
+    b.hidden = !n;
+    $('#favOpen').setAttribute('aria-label', 'Избранное' + (n ? ': ' + n : ''));
   }
   function initFavLink() {
     updateFavCount();
     $('#favOpen').addEventListener('click', function (e) {
-      if (favs.length) return;
+      if (liveFavs().length) return;
       e.preventDefault();
       toast('В избранном пока пусто — нажмите ♡ на карточке');
     });
@@ -226,6 +283,7 @@
   function cardEl(p, i) {
     var el = fromTemplate('tpl-card');
     el.style.setProperty('--i', i || 0);
+    if (isOut(p)) el.classList.add('is-out');
     media($('.card__media', el), p);
     var badge = $('.card__badge', el);
     var b = badgeOf(p) || (isSale(p) ? 'Скидка' : '');
@@ -304,6 +362,13 @@
     badge.classList.toggle('is-hit', b === 'Хит');
     $('#pTitle').textContent = p.title;
     priceEl($('#pPrice'), p);
+    var sku = $('#pSku');
+    sku.textContent = p.sku ? 'Артикул: ' + p.sku : '';
+    sku.hidden = !p.sku;
+    // нет в наличии: вместо «Купить» — вопрос менеджеру о поступлении (кнопка «Написать менеджеру» открывает то же окно заказа)
+    var out = isOut(p);
+    $$('#product .modal__buy [data-order]').forEach(function (b) { b.hidden = out; });
+    $('#pOut').hidden = !out;
     // выбор цвета и размера — попадают в сообщение менеджеру. Цвет по умолчанию — первый (он на рисунке), размер — если он один
     sel = { color: (p.colors || [])[0] || '', size: (p.sizes || []).length === 1 ? p.sizes[0] : '' };
     renderPick('#pColors', '#pColorsBox', p.colors || [], 'color', true);
@@ -377,6 +442,9 @@
   var ORDER_TEXTS = {
     buy: { kicker: 'Без оплаты на сайте', title: 'Купить', intro: 'Хочу купить' },
     delivery: { kicker: 'Доставка ' + ((data.delivery || {}).area || ''), title: 'Заказать доставку', intro: 'Хочу заказать доставку' },
+    // товар «нет в наличии» (статус из админки)
+    ask: { kicker: 'Нет в наличии', title: 'Спросить о поступлении', intro: 'Подскажите, будет ли снова в наличии',
+      text: 'Напишите менеджеру — он подскажет, когда ждать поступление, или предложит похожую вещь.' },
   };
   function productUrl(p) {
     if (!/^https?:/.test(location.protocol)) return '';   // открыто двойным кликом — ссылка менеджеру бесполезна
@@ -389,7 +457,7 @@
       if (sel.size) parts.push('размер ' + sel.size);
       if (sel.color) parts.push('цвет ' + sel.color);
       lines.push(ORDER_TEXTS[mode].intro + ': ' + parts.join(', ') + (Number(p.price) > 0 ? ' — ' + rub(Number(p.price)) : '') + '.');
-      if ((p.sizes || []).length && !sel.size) lines.push('Размер подскажите, пожалуйста.');
+      if ((p.sizes || []).length && !sel.size && mode !== 'ask') lines.push('Размер подскажите, пожалуйста.');
       var url = productUrl(p);
       if (url) lines.push(url);
     } else lines.push(mode === 'delivery' ? 'Хочу заказать доставку.' : 'Хочу сделать заказ.');
@@ -402,7 +470,7 @@
     var delivery = data.delivery || {};
     $('#oKicker').textContent = t.kicker;
     $('#oTitle').textContent = t.title;
-    $('#oText').textContent = glue(mode === 'delivery' ? delivery.text : delivery.buyText);
+    $('#oText').textContent = glue(t.text || (mode === 'delivery' ? delivery.text : delivery.buyText));
     var item = $('#oItem');
     item.hidden = !p;
     if (p) {
@@ -496,9 +564,11 @@
     var wide = matchMedia('(min-width: 1280px)');   // как в main.css: с 1280 px меню в строку
     var onWide = function () { if (wide.matches) close(); };
     if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
+    // шапка ниже после прокрутки. Пороги с запасом: сжатие шапки (−16 px) сдвигает страницу, и браузер поправляет прокрутку —
+    // с одним порогом 60 px шапка сжималась-разжималась по кругу и логотип дёргался
     var on = false;
     function onScroll() {
-      var now = scrollY > 60;
+      var now = on ? scrollY > 20 : scrollY > 80;
       if (now === on || root.classList.contains('menu-open')) return;
       on = now;
       bar.classList.toggle('is-scrolled', on);
