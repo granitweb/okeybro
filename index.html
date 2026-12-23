@@ -34,13 +34,13 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=202612231547">
-  <script src="assets/js/sprite.js?v=202612231547" defer></script>
-  <script src="data/content.js?v=202612231547" defer></script>
-  <script src="data/settings.js?v=202612231547" defer></script>
-  <script src="data/products.js?v=202612231547" defer></script>
-  <script src="data/shop.js?v=202612231547" defer></script>
-  <script src="assets/js/app.js?v=202612231547" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=202612231646">
+  <script src="assets/js/sprite.js?v=202612231646" defer></script>
+  <script src="data/content.js?v=202612231646" defer></script>
+  <script src="data/settings.js?v=202612231646" defer></script>
+  <script src="data/products.js?v=202612231646" defer></script>
+  <script src="data/shop.js?v=202612231646" defer></script>
+  <script src="assets/js/app.js?v=202612231646" defer></script>
 </head>
 <body data-page="home">
 
@@ -114,7 +114,12 @@
                 <a class="btn btn--line" href="#contact">Как нас найти</a>
               </div>
             </div>
-            <div class="slide__art art-looks" id="heroLooks"></div>
+            <!-- фото вещей магазина без фона (вырезаны нейросетью): худи по центру, футболки по бокам размыты -->
+            <div class="slide__art art-looks" id="heroLooks">
+              <img class="look look--side" src="assets/img/photos/look-tee-print.webp" width="417" height="560" alt="" decoding="async">
+              <img class="look" src="assets/img/photos/look-hoodie.webp" width="630" height="800" alt="Чёрное худи с принтом-ковром" decoding="async">
+              <img class="look look--side" src="assets/img/photos/look-tee-carpet.webp" width="432" height="560" alt="" decoding="async">
+            </div>
           </div>
         </div>
       </article>
@@ -130,7 +135,7 @@
           <div class="slide__art slide__photo"><img src="assets/img/photos/rack.webp" width="1054" height="790" alt="Футболки, бомбер и джинсы на вешалке" loading="lazy" decoding="async"></div>
         </div>
       </article>
-      <!-- 3: аксессуары и чемоданы -->
+      <!-- 3: аксессуары и чемоданы; фото портфелей из канала «Рюкзак Луганский», фон вырезан (прозрачный WebP) -->
       <article class="slide" aria-roledescription="слайд" aria-label="3 из 3">
         <div class="wrap slide__in slide__in--split">
           <div class="slide__text">
@@ -139,7 +144,7 @@
             <p class="slide__lead">Сумки, бананки, рюкзаки, ремни, портмоне — и&nbsp;чемоданы для поездок.</p>
             <div class="actions"><a class="btn btn--ink" href="catalog.html?section=acc">Аксессуары <span aria-hidden="true">→</span></a><a class="btn btn--line" href="catalog.html?section=suitcases">Чемоданы</a></div>
           </div>
-          <div class="slide__art art-acc" id="heroAcc"></div>
+          <div class="slide__art art-bags"><img src="assets/img/photos/bags-1200.webp" srcset="assets/img/photos/bags-700.webp 700w, assets/img/photos/bags-1200.webp 1200w" sizes="(max-width: 899px) 100vw, 55vw" width="1200" height="763" alt="Три кожаных портфеля: чёрный, коричневый и рыжий" loading="lazy" decoding="async"></div>
         </div>
       </article>
     </div>
@@ -160,28 +165,16 @@
   <section class="sec" aria-label="Разделы магазина">
     <div class="wrap split split--3">
       <a class="split__tile" href="catalog.html?section=clothes" data-reveal>
-        <span class="split__art split__art--flat" id="artClothes"></span>
-        <span class="split__cap">
-          <span class="split__title">Одежда</span>
-          <span class="split__count" data-count="clothes"></span>
-          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
-        </span>
+        <span class="split__title">Одежда</span>
+        <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
       </a>
       <a class="split__tile" href="catalog.html?section=acc" data-reveal>
-        <span class="split__art split__art--shelf" id="artAcc"></span>
-        <span class="split__cap">
-          <span class="split__title">Аксессуары</span>
-          <span class="split__count" data-count="acc"></span>
-          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
-        </span>
+        <span class="split__title">Аксессуары</span>
+        <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
       </a>
       <a class="split__tile" href="catalog.html?section=suitcases" data-reveal>
-        <span class="split__art split__art--suit" id="artSuit"></span>
-        <span class="split__cap">
-          <span class="split__title">Чемоданы</span>
-          <span class="split__count" data-count="suitcases"></span>
-          <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
-        </span>
+        <span class="split__title">Чемоданы</span>
+        <span class="split__more">Смотреть <span aria-hidden="true">→</span></span>
       </a>
     </div>
   </section>
@@ -304,7 +297,7 @@
             </div>
           </div>
           <div>
-            <p class="label">Мы в соцсетях</p>
+            <p class="label label--big">ОКей,Бро в&nbsp;соцсетях</p>
             <p class="contact__links"><a data-social="telegram" target="_blank" rel="noopener">Telegram-канал</a><a data-social="vk" target="_blank" rel="noopener">ВКонтакте</a><a data-social="tiktok" target="_blank" rel="noopener">TikTok</a><a data-social="instagram" target="_blank" rel="noopener">Instagram*</a></p>
             <p class="contact__links contact__links--sub">«Рюкзак Луганский» — сумки и&nbsp;рюкзаки:<br><a data-rukzak="telegram" target="_blank" rel="noopener">Telegram</a><a data-rukzak="vk" target="_blank" rel="noopener">ВКонтакте</a></p>
           </div>

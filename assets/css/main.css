@@ -219,10 +219,13 @@ button { font: inherit; color: inherit; }
 /* огромный логотип во всю ширину: буквы — отдельные <path> (собирает app.js из #logo), «Бро» — контуром */
 .giant { display: block; width: 100%; height: auto; overflow: hidden; fill: var(--ink); }   /* viewBox в index.html с полями 2 ед. — обводка «о» не срезается */
 .giant .o { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
-/* три образа, как манекены: средний чёткий, крайние размыты (по референсу) */
-.art-looks { display: flex; align-items: flex-end; justify-content: center; gap: 2%; height: clamp(240px, 26vw, 380px); }
-.look { height: 100%; width: auto; flex: none; }
-.look--side { height: 84%; opacity: .55; filter: blur(2.5px); }
+/* три вещи (фото без фона): средняя чёткая, крайние меньше и размыты, заходят за неё (по референсу).
+   Центр — transform, а не translate: translate занят покачиванием (float) */
+.art-looks { position: relative; height: clamp(240px, 26vw, 380px); }
+.look { position: absolute; bottom: 0; left: 50%; z-index: 1; height: 100%; width: auto; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .22)); }
+.look--side { z-index: 0; height: 78%; opacity: .55; filter: blur(3px); }
+.look--side:first-child { left: 0; transform: none; }
+.look--side:last-child { left: auto; right: 0; transform: none; }
 .motion .slide.is-active .look { animation: float 6s ease-in-out infinite alternate; }
 .motion .slide.is-active .look:nth-child(2) { animation-delay: -2s; }
 .motion .slide.is-active .look:nth-child(3) { animation-delay: -4s; }
@@ -233,15 +236,9 @@ button { font: inherit; color: inherit; }
 .slide__photo img { display: block; width: 100%; height: clamp(260px, 30vw, 420px); object-fit: cover; object-position: 50% 55%; }
 .motion .slide.is-active .slide__photo img { animation: zoom 9s ease-out both; }
 @keyframes zoom { from { scale: 1.06; } to { scale: 1; } }
-/* рюкзак, чемодан и бананка */
-.art-acc { position: relative; height: clamp(240px, 28vw, 400px); }
-.art-acc .art { position: absolute; height: auto; }
-.art-acc .art:nth-child(1) { left: 4%; top: 0; width: 52%; transform: rotate(-4deg); }
-.art-acc .art:nth-child(2) { right: 2%; top: 14%; width: 40%; transform: rotate(8deg); }
-.art-acc .art:nth-child(3) { left: 18%; bottom: -6%; width: 70%; transform: rotate(-3deg); }
-.motion .slide.is-active .art-acc .art { animation: float 6s ease-in-out infinite alternate; }
-.motion .slide.is-active .art-acc .art:nth-child(2) { animation-delay: -2s; }
-.motion .slide.is-active .art-acc .art:nth-child(3) { animation-delay: -4s; }
+/* портфели без фона: тень по контуру, чтобы не «висели» в воздухе */
+.art-bags img { display: block; width: 100%; height: clamp(240px, 28vw, 400px); object-fit: contain; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .22)); }
+.motion .slide.is-active .art-bags img { animation: float 6s ease-in-out infinite alternate; }
 /* появление содержимого слайда */
 .motion .slide .slide__text > * { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .5s var(--ease); }
 .motion .slide.is-active .slide__text > * { opacity: 1; transform: none; transition: opacity .8s var(--ease), transform .8s var(--ease); }
@@ -285,7 +282,7 @@ button { font: inherit; color: inherit; }
   .art-looks { height: 230px; }
   .slide__in--split .slide__art { max-height: 240px; }
   .slide__photo img { height: 230px; }
-  .art-acc { height: 210px; }
+  .art-bags img { height: 210px; }
   .hero__arrows { display: none; }
   .hero__count { min-width: 0; }
   .hero__ui { display: flex; justify-content: center; gap: 20px; }
@@ -303,86 +300,25 @@ button { font: inherit; color: inherit; }
 .motion .ticker__track { animation: ticker 40s linear infinite; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 
-/* ---------- два раздела плитками: одежда / сумки и аксессуары ---------- */
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* ---------- три раздела: узкие плашки «название + Смотреть», без картинок ---------- */
+/* в ряд с 1200 px (уже «АКСЕССУАРЫ» с кнопкой в строку не влезают), ниже — столбиком; перенос кнопки — только запасной */
+.split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .split__tile {
-  position: relative; display: block; min-height: clamp(300px, 34vw, 460px); overflow: hidden; border-radius: var(--radius); text-decoration: none;
-  background: radial-gradient(80% 100% at 50% 20%, #f6f6f5 0%, var(--panel) 75%);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+  padding: clamp(18px, 2vw, 26px) clamp(18px, 2.2vw, 28px); border-radius: var(--radius); background: var(--bg-hi); text-decoration: none;
+  transition: background-color .25s;
 }
-.split__art { position: absolute; inset: 0 0 30% 0; }
-.split__cap { position: absolute; left: clamp(18px, 2.4vw, 32px); right: clamp(18px, 2.4vw, 32px); bottom: clamp(18px, 2.4vw, 28px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 4px 16px; }
-.split__title { grid-column: 1; font-size: clamp(24px, 2.8vw, 40px); font-weight: 800; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
-.split__count { grid-column: 1; font-size: 15px; color: var(--muted); }
-.split__more { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; transition: background-color .25s; }
+.split__title { font-size: clamp(20px, 1.7vw, 26px); font-weight: 800; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+.split__more { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; transition: background-color .25s; }
 .split__more span { transition: transform .25s var(--ease); }
-@media (hover: hover) { .split__tile:hover .split__more { background: #3a3a3a; } .split__tile:hover .split__more span { transform: translateX(4px); } }
-/* раскладка вещей на полу */
-.split__art--flat .art { position: absolute; height: auto; transition: transform 1s var(--ease); }
-.split__art--flat .art:nth-child(1) { left: 4%; top: 10%; width: 32%; transform: rotate(-6deg); }
-.split__art--flat .art:nth-child(2) { left: 30%; top: 22%; width: 28%; transform: rotate(5deg); }
-.split__art--flat .art:nth-child(3) { left: 53%; top: 8%; width: 26%; transform: rotate(-3deg); }
-.split__art--flat .art:nth-child(4) { left: 72%; top: 24%; width: 26%; transform: rotate(8deg); }
-@media (hover: hover) {
-  .split__tile:hover .split__art--flat .art:nth-child(odd) { transform: rotate(0) translateY(-6px); }
-  .split__tile:hover .split__art--flat .art:nth-child(even) { transform: rotate(0) translateY(6px); }
-}
-/* полки с аксессуарами */
-.split__art--shelf::before, .split__art--shelf::after { content: ""; position: absolute; left: 6%; right: 6%; height: 8px; border-radius: 3px; background: #fff; box-shadow: 0 8px 14px rgba(0, 0, 0, .08); }
-.split__art--shelf::before { top: 50%; }
-.split__art--shelf::after { top: 96%; }
-.shelf__item { position: absolute; width: 22%; transition: transform .6s var(--ease); }
-.shelf__item:nth-child(1) { left: 8%; bottom: 49%; }
-.shelf__item:nth-child(2) { left: 39%; bottom: 49%; }
-.shelf__item:nth-child(3) { left: 70%; bottom: 49%; }
-.shelf__item:nth-child(4) { left: 10%; bottom: 3%; width: 32%; }
-.shelf__item:nth-child(5) { left: 52%; bottom: 3%; width: 38%; }
-@media (hover: hover) { .split__tile:hover .shelf__item { transform: translateY(-6px); } }
-/* чемоданы в ряд, от большого к маленькому; рисунок не шире 440 px — в широкой плитке на планшете иначе вылезают за верх */
-.split__art--suit { right: auto; left: 50%; width: min(100%, 440px); translate: -50% 0; }
-.suit__item { position: absolute; bottom: 4%; transition: transform .6s var(--ease); }
-.suit__item:nth-child(1) { left: 4%; width: 42%; }
-.suit__item:nth-child(2) { left: 36%; width: 34%; }
-.suit__item:nth-child(3) { left: 62%; width: 28%; }
-@media (hover: hover) { .split__tile:hover .suit__item:nth-child(even) { transform: translateY(-8px); } .split__tile:hover .suit__item:nth-child(odd) { transform: translateY(-4px); } }
-/* три раздела: в ряд с 1000 px, на планшете — два и третий во всю ширину */
-.split--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.split--3 .split__title { font-size: clamp(22px, 2.2vw, 34px); }
-.split--3 .split__more { padding: 0 18px; }
-/* в узкой плитке вещи крупнее и ниже — иначе сбиваются в верхний угол, а под ними пусто */
-.split--3 .split__art--flat .art:nth-child(1) { left: 2%; top: 16%; width: 38%; }
-.split--3 .split__art--flat .art:nth-child(2) { left: 26%; top: 30%; width: 34%; }
-.split--3 .split__art--flat .art:nth-child(3) { left: 52%; top: 12%; width: 30%; }
-.split--3 .split__art--flat .art:nth-child(4) { left: 68%; top: 32%; width: 32%; }
-@media (max-width: 999px) { .split--3 { grid-template-columns: 1fr 1fr; } .split--3 .split__tile:last-child { grid-column: 1 / -1; } }
-/* в трёх колонках «АКСЕССУАРЫ» и кнопка в одну строку не помещаются (1000–1439): кнопка — под названием */
-@media (min-width: 1000px) and (max-width: 1439px) {
-  .split--3 .split__cap { grid-template-columns: minmax(0, 1fr); }
-  .split--3 .split__more { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
-  .split--3 .split__tile { min-height: clamp(380px, 38vw, 480px); }
-  .split--3 .split__art { bottom: 170px; }   /* подпись с кнопкой ~150 px: в процентах на 1024 полка проходила через название */
-}
-@media (max-width: 379px) { .split--3 .split__title { font-size: 20px; } .split--3 .split__more { padding: 0 14px; } }
-@media (max-width: 699px) {
-  .split, .split--3 { grid-template-columns: 1fr; gap: 10px; }
-  .split__tile { min-height: 300px; }
-  .split__art { bottom: 38%; }   /* место под подпись: иначе нижняя полка проходит через название */
-  /* полки ниже, чем на ПК: вещи по ширине плитки не помещаются между полками — уменьшаем */
-  .shelf__item { width: 17%; }
-  .shelf__item:nth-child(1) { left: 12%; }
-  .shelf__item:nth-child(2) { left: 41%; }
-  .shelf__item:nth-child(3) { left: 70%; }
-  .shelf__item:nth-child(4) { left: 14%; width: 24%; }
-  .shelf__item:nth-child(5) { left: 50%; width: 32%; }
-  .split__more { min-height: 44px; padding: 0 18px; font-size: 14px; }
-}
+@media (hover: hover) { .split__tile:hover { background: var(--panel); } .split__tile:hover .split__more { background: #3a3a3a; } .split__tile:hover .split__more span { transform: translateX(4px); } }
+@media (max-width: 1199px) { .split { grid-template-columns: 1fr; gap: 10px; } }
+@media (max-width: 599px) { .split__title { font-size: 20px; } .split__more { min-height: 42px; padding: 0 16px; font-size: 14px; } }
 
 /* ---------- разделы на главной: категории-капсулы и 4 товара ---------- */
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(18px, 2.4vw, 28px); }
-.pill { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px 0 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
-.pill small { font-size: 12px; color: var(--muted); }
-.pill__art { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-hi); }
-.pill__art .art { width: 26px; }
-@media (hover: hover) { .pill:hover { border-color: var(--ink); background: var(--ink); color: #fff; } .pill:hover small { color: var(--on-ink-muted); } }
+.pill { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
+@media (hover: hover) { .pill:hover { border-color: var(--ink); background: var(--ink); color: #fff; } }
 @media (max-width: 699px) {
   /* капсулы — лентой со свайпом */
   .pills { flex-wrap: nowrap; margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding: 2px var(--pad); overflow-x: auto; scrollbar-width: none; }
@@ -634,8 +570,10 @@ button { font: inherit; color: inherit; }
 .contact__extra a { color: #fff; font-weight: 600; text-underline-offset: 4px; }
 .contact__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; font-weight: 600; }
 .contact__links a { color: #fff; text-underline-offset: 4px; }
-.contact__links--sub { display: block; margin-top: 12px; font-size: 14px; font-weight: 500; color: var(--on-ink-muted); }
-.contact__links--sub a { display: inline-block; margin: 6px 18px 0 0; font-weight: 600; white-space: nowrap; }
+/* «ОКей,Бро в соцсетях» и «Рюкзак Луганский» — крупнее остальных подписей, без капса (просьба клиента) */
+.contact__box .label--big { font-size: 18px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: #fff; }
+.contact__links--sub { display: block; margin-top: 18px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.contact__links--sub a { display: inline-block; margin: 10px 18px 0 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
 @media (max-width: 899px) {
   /* одна колонка: 12 колонок с зазорами 24px на 320 шире самой плиты — содержимое уезжало вправо */
   .contact__box { grid-template-columns: minmax(0, 1fr); }

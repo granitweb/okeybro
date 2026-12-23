@@ -127,12 +127,6 @@
     return '<svg ' + (attrs || 'class="art"') + ' viewBox="0 0 200 200" aria-hidden="true" style="color:' + c + ';--seam:' + seam + ';--edge:' + edge + '"><use href="#g-' + id + '"/></svg>';
   }
   function productIcon(p) { return p.icon || (catById[p.category] || {}).icon; }
-  // образ «как на манекене»: штаны снизу, верх поверх пояса
-  function look(top, topColor, bottomColor, side) {
-    return '<svg class="look' + (side ? ' look--side' : '') + '" viewBox="0 0 200 370" aria-hidden="true">' +
-      garment('pants', bottomColor, 'x="0" y="150" width="200" height="200"') +
-      garment(top, topColor, 'x="0" y="0" width="200" height="200"') + '</svg>';
-  }
   function imgEl(src, alt, lazy) {
     var img = document.createElement('img');
     img.src = src;
@@ -682,18 +676,6 @@
      ГЛАВНАЯ
      ========================================================================== */
 
-  /* ---------- картинки слайдера и разделов ---------- */
-  function renderArt() {
-    $('#heroLooks').innerHTML = look('zip', '#2a2a2a', '#1d1d1d', true) + look('hoodie', '#f1f1ef', '#2a2a2a') + look('puffer', '#3a3a3a', '#9a9a9a', true);
-    // слайд 2 — фото вешалки (в разметке), слайд 3 — рюкзак, чемодан и бананка
-    $('#heroAcc').innerHTML = garment('backpack', '#1d1d1d') + garment('suitcase', '#8c8c8c') + garment('waist', '#3a3a3a');
-    $('#artClothes').innerHTML = garment('hoodie', '#1d1d1d') + garment('tee', '#f4f4f2') + garment('pants', '#8c8c8c') + garment('shirt', '#3a3a3a');
-    $('#artAcc').innerHTML = [['cap', '#1d1d1d'], ['backpack', '#3a3a3a'], ['waist', '#9a9a9a'], ['wallet', '#1d1d1d'], ['belt', '#3a3a3a']]
-      .map(function (it) { return '<span class="shelf__item">' + garment(it[0], it[1]) + '</span>'; }).join('');
-    // чемоданы рядом, от большого к маленькому
-    $('#artSuit').innerHTML = [['#1d1d1d'], ['#9a9a9a'], ['#3a3a3a']]
-      .map(function (it) { return '<span class="suit__item">' + garment('suitcase', it[0]) + '</span>'; }).join('');
-  }
   /* ---------- слайдер: автопрокрутка по окончании полоски-прогресса ---------- */
   function initSlider() {
     var hero = $('.hero');
@@ -839,11 +821,7 @@
         var a = document.createElement('a');
         a.className = 'pill';
         a.href = 'catalog.html?section=' + s.id + '&cat=' + encodeURIComponent(c.id);
-        a.innerHTML = '<span class="pill__art">' + garment(c.icon, '#3a3a3a') + '</span>';
-        a.appendChild(document.createTextNode(c.title + ' '));
-        var small = document.createElement('small');
-        small.textContent = n;
-        a.appendChild(small);
+        a.textContent = c.title;   // только название: без значка и числа (просьба клиента)
         li.appendChild(a);
         pills.appendChild(li);
       });
@@ -893,7 +871,6 @@
   }
 
   function initHome() {
-    renderArt();
     initSlider();
     renderTicker();
     renderTrack('newTrack', products.filter(isNew), 'new');
