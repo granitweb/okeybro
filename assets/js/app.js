@@ -694,15 +694,6 @@
     $('#artSuit').innerHTML = [['#1d1d1d'], ['#9a9a9a'], ['#3a3a3a']]
       .map(function (it) { return '<span class="suit__item">' + garment('suitcase', it[0]) + '</span>'; }).join('');
   }
-  /* ---------- баннер «Акции»: число товаров со скидкой; скидок нет — баннера нет ---------- */
-  function renderPromo() {
-    var box = $('#promo');
-    if (!box) return;
-    var n = products.filter(isSale).length;
-    if (!n) { box.hidden = true; return; }
-    $('#promoCount').textContent = goods(n) + ' со скидкой';
-  }
-
   /* ---------- слайдер: автопрокрутка по окончании полоски-прогресса ---------- */
   function initSlider() {
     var hero = $('.hero');
@@ -734,8 +725,18 @@
       });
       $('#slideNow').textContent = pad(cur + 1);
     }
-    // полоска активного слайда дозаполнилась — следующий (без анимаций полоска не идёт, слайды листают только вручную)
+    // полоска активного слайда дозаполнилась — следующий
     dots.addEventListener('animationend', function (e) { if (e.target.parentNode.classList.contains('is-active')) show(cur + 1); });
+    // без анимаций («уменьшение движения» / энергосбережение в телефоне) полоска не идёт — листаем таймером, пауза та же
+    if (!motion) {
+      var wait = parseFloat(getComputedStyle(hero).getPropertyValue('--slide-time')) * 1000 || 6500, spent = 0, last = cur;
+      setInterval(function () {
+        if (last !== cur) { last = cur; spent = 0; }   // перелистнули вручную — отсчёт заново
+        if (hero.classList.contains('is-paused') || document.hidden) return;
+        spent += 250;
+        if (spent >= wait) show(cur + 1);
+      }, 250);
+    }
     $$('[data-slide]', hero).forEach(function (b) { b.addEventListener('click', function () { show(cur + Number(b.dataset.slide)); }); });
     // пауза: курсор над слайдером, фокус внутри, вкладка скрыта
     function pause(on) { hero.classList.toggle('is-paused', on); }
@@ -788,17 +789,7 @@
       p.textContent = glue(t);
       box.appendChild(p);
     });
-    var section = box.closest('.about');
-    if (!box.children.length) { section.hidden = true; return; }
-    var btn = $('#aboutMore');
-    btn.addEventListener('click', function () {
-      var open = !section.classList.contains('is-open');
-      section.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? 'Скрыть' : 'Показать полностью';
-    });
-    // текст короткий и помещается целиком — кнопка не нужна
-    if (box.scrollHeight <= box.clientHeight + 2) { section.classList.add('is-open'); btn.hidden = true; }
+    if (!box.children.length) box.closest('.about').hidden = true;
   }
 
   /* ---------- ленты «Новинки» и «Хиты продаж» ---------- */
@@ -906,7 +897,6 @@
     initSlider();
     renderTicker();
     renderTrack('newTrack', products.filter(isNew), 'new');
-    renderPromo();
     renderSectionPreviews();
     renderTrack('hitsTrack', products.filter(isHit), 'hits');
     renderBrands();

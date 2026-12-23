@@ -616,7 +616,7 @@ button { font: inherit; color: inherit; }
 .ship__card--dark p { color: var(--on-ink-muted); }
 .ship__card .btn { margin-top: auto; }
 .ship__card p { margin-bottom: 6px; }
-.ship__card h3, .row-note, .slide__title, .promo__title { text-wrap: balance; }   /* без висячих слов */
+.ship__card h3, .row-note, .slide__title, .about__title { text-wrap: balance; }   /* без висячих слов */
 @media (max-width: 699px) { .ship { grid-template-columns: 1fr; gap: 10px; } .ship__card .btn { width: 100%; } }
 
 /* ---------- где нас найти: тёмная плита с контурным «БРО» ---------- */
@@ -663,24 +663,6 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) { .btn--line-white:hover { border-color: #fff; background: #fff; color: var(--ink); } }
 @media (max-width: 599px) { .map__go .btn { flex: 1 1 auto; padding: 0 18px; white-space: normal; text-align: center; } }
 
-/* ---------- акции: фото худи с биркой «Акции» ---------- */
-.promo { position: relative; display: block; min-height: 320px; aspect-ratio: 16 / 7; overflow: hidden; border-radius: calc(var(--radius) + 8px); background: #3a3a3a; color: #fff; text-decoration: none; }
-.promo__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; transition: scale 1.2s var(--ease); }
-.promo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(10, 10, 10, .82) 0%, rgba(10, 10, 10, .55) 38%, rgba(10, 10, 10, 0) 70%); }
-.promo__cap { position: absolute; z-index: 1; right: clamp(24px, 5vw, 72px); top: 50%; translate: 0 -50%; display: grid; justify-items: start; gap: 14px; max-width: 26em; }
-.promo__title { font-size: clamp(34px, 4.6vw, 72px); font-weight: 800; line-height: .95; letter-spacing: -.04em; text-transform: uppercase; }
-.promo__count { font-size: 16px; color: #d6d6d6; }
-.promo__cap .btn { margin-top: 6px; }
-@media (hover: hover) { .promo:hover .promo__pic img { scale: 1.04; } .promo:hover .btn--white { background: #d6d6d6; } .promo:hover .btn span { transform: translateX(4px); } }
-/* телефон: фото сверху, текст под ним — иначе заголовок закрывает бирку «Акции» на фото */
-@media (max-width: 699px) {
-  .promo { aspect-ratio: auto; min-height: 0; background: #141414; }
-  .promo::after { content: none; }
-  .promo__pic img { position: static; aspect-ratio: 4 / 3; height: auto; object-position: 28% 60%; }
-  .promo__cap { position: static; translate: none; max-width: none; gap: 10px; padding: 20px 20px 22px; }
-  .promo__cap .btn { width: 100%; }
-}
-
 /* подсказки: фильтр каталога, окно заказа, подвал */
 .fhint { margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: var(--bg-hi); font-size: 13px; line-height: 1.45; color: var(--muted); }
 .order__call { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
@@ -700,14 +682,14 @@ button { font: inherit; color: inherit; }
 .soc-row--light .soc-big { border-color: var(--line); background: var(--bg-hi); }
 @media (hover: hover) { .soc-row--light .soc-big:hover { border-color: var(--ink); background: var(--ink); color: #fff; } }
 
-/* ---------- о магазине: текст сворачивается ---------- */
-.about { padding: clamp(40px, 5vw, 72px) 0 clamp(48px, 6vw, 88px); }
+/* ---------- «Рюкзак Луганский»: текст и кнопки на его Telegram и ВК ---------- */
+.about { padding-top: clamp(40px, 5vw, 72px); }   /* снизу отступ даёт следующий блок «Заходи, Бро» */
+.contact { padding-bottom: clamp(48px, 6vw, 88px); }   /* «Заходи, Бро» — последний блок перед подвалом */
 .about__box { padding: clamp(24px, 3vw, 40px); border-radius: var(--radius); background: var(--bg-hi); }
 .about__title { margin-bottom: 14px; font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: -.02em; }
-.about__text { position: relative; display: grid; gap: 10px; max-width: 72ch; color: var(--muted); }
-.about:not(.is-open) .about__text { max-height: 4.8em; overflow: hidden; }
-.about:not(.is-open) .about__text::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.4em; background: linear-gradient(rgba(245, 245, 244, 0), var(--bg-hi)); }
-.about__more { margin-top: 14px; padding: 0; border: 0; border-bottom: 1.5px solid currentColor; background: none; font-size: 15px; font-weight: 600; cursor: pointer; }
+.about__text { display: grid; gap: 10px; max-width: 72ch; color: var(--muted); }
+.about__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+@media (max-width: 599px) { .about__links .btn { flex: 1 1 100%; } }
 
 /* ---------- подвал: тёмный, колонки, контурное слово ---------- */
 .foot { overflow: hidden; background: var(--ink); color: var(--on-ink); }

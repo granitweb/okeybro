@@ -34,13 +34,13 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=202612221532">
-  <script src="assets/js/sprite.js?v=202612221532" defer></script>
-  <script src="data/content.js?v=202612221532" defer></script>
-  <script src="data/settings.js?v=202612221532" defer></script>
-  <script src="data/products.js?v=202612221532" defer></script>
-  <script src="data/shop.js?v=202612221532" defer></script>
-  <script src="assets/js/app.js?v=202612221532" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=202612231522">
+  <script src="assets/js/sprite.js?v=202612231522" defer></script>
+  <script src="data/content.js?v=202612231522" defer></script>
+  <script src="data/settings.js?v=202612231522" defer></script>
+  <script src="data/products.js?v=202612231522" defer></script>
+  <script src="data/shop.js?v=202612231522" defer></script>
+  <script src="assets/js/app.js?v=202612231522" defer></script>
 </head>
 <body data-page="home">
 
@@ -201,23 +201,6 @@
     </div>
   </section>
 
-  <!-- ============ АКЦИИ: фото худи с биркой «Акции» (из оформления ВК клиента) → товары со скидкой; скидок нет — блок скрыт ============ -->
-  <section class="sec" id="promo" aria-labelledby="promoTitle">
-    <div class="wrap">
-      <a class="promo" href="catalog.html?sale=1" data-reveal>
-        <picture class="promo__pic">
-          <img src="assets/img/photos/promo-1600.webp" srcset="assets/img/photos/promo-800.webp 800w, assets/img/photos/promo-1600.webp 1600w" sizes="(max-width: 1240px) 100vw, 1200px" width="1600" height="900" alt="" loading="lazy" decoding="async">
-        </picture>
-        <span class="promo__cap">
-          <span class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Акции</span>
-          <span class="promo__title" id="promoTitle">Скидки недели</span>
-          <span class="promo__count" id="promoCount"></span>
-          <span class="btn btn--white">Смотреть <span aria-hidden="true">→</span></span>
-        </span>
-      </a>
-    </div>
-  </section>
-
   <!-- ============ РАЗДЕЛЫ ПО ОЧЕРЕДИ: заголовок, категории, 4 свежих товара (рисует app.js из content.js → sections) ============ -->
   <div id="sectionPreviews"></div>
 
@@ -291,11 +274,22 @@
     </div>
   </section>
 
+  <!-- ============ «РЮКЗАК ЛУГАНСКИЙ»: магазин сумок тех же владельцев (текст — content.js → about) ============ -->
+  <section class="about" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <div class="about__box" data-reveal>
+        <h2 class="about__title" id="aboutTitle">«Рюкзак Луганский» — сумки, портфели и&nbsp;чемоданы</h2>
+        <div class="about__text" id="aboutText"></div>
+        <p class="about__links"><a class="btn btn--ink" data-rukzak="telegram" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-telegram"/></svg>Telegram-канал</a><a class="btn btn--line" data-rukzak="vk" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-vk"/></svg>ВКонтакте</a></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ ГДЕ НАС НАЙТИ ============ -->
   <section class="sec contact" id="contact" aria-labelledby="contactTitle">
     <div class="wrap">
       <div class="contact__box" data-reveal>
-        <h2 class="contact__title" id="contactTitle">Заходи, <span>бро</span></h2>
+        <h2 class="contact__title" id="contactTitle">Заходи, <span>Бро</span></h2>
         <div class="contact__side">
           <div>
             <p class="label">Где нас найти</p>
@@ -326,17 +320,6 @@
             <a class="btn btn--line-white" data-map="yandex" target="_blank" rel="noopener">Открыть в&nbsp;Яндекс Картах <span aria-hidden="true">→</span></a>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ О МАГАЗИНЕ: текст сворачивается ============ -->
-  <section class="about" aria-labelledby="aboutTitle">
-    <div class="wrap">
-      <div class="about__box">
-        <h2 class="about__title" id="aboutTitle">Магазин мужской одежды ОКей,Бро в&nbsp;Луганске</h2>
-        <div class="about__text" id="aboutText"></div>
-        <button class="about__more" id="aboutMore" type="button" aria-expanded="false">Показать полностью</button>
       </div>
     </div>
   </section>
@@ -374,7 +357,6 @@
     <svg class="foot__word" viewBox="0 0 608.29 95.02" aria-hidden="true" data-logo></svg>
     <div class="foot__row">
       <span>© <span id="year">2026</span> ОКей,Бро</span>
-      <span>Сумки и&nbsp;рюкзаки — «Рюкзак Луганский»: <a data-rukzak="telegram" target="_blank" rel="noopener">Telegram</a> · <a data-rukzak="vk" target="_blank" rel="noopener">ВКонтакте</a></span>
       <a href="#main">Наверх ↑</a>
       <span class="foot__meta">* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России.</span>
     </div>
