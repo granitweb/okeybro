@@ -14,6 +14,7 @@
   <meta property="og:image" content="https://granitweb.github.io/okeybro/assets/img/og.png">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     (function () {
       var d = document.documentElement, off = false;
@@ -28,13 +29,13 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=202612231646">
-  <script src="assets/js/sprite.js?v=202612231646" defer></script>
-  <script src="data/content.js?v=202612231646" defer></script>
-  <script src="data/settings.js?v=202612231646" defer></script>
-  <script src="data/products.js?v=202612231646" defer></script>
-  <script src="data/shop.js?v=202612231646" defer></script>
-  <script src="assets/js/app.js?v=202612231646" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=202612250106">
+  <script src="assets/js/sprite.js?v=202612250106" defer></script>
+  <script src="data/content.js?v=202612250106" defer></script>
+  <script src="data/settings.js?v=202612250106" defer></script>
+  <script src="data/products.js?v=202612250106" defer></script>
+  <script src="data/shop.js?v=202612250106" defer></script>
+  <script src="assets/js/app.js?v=202612250106" defer></script>
 </head>
 <body data-page="catalog">
 
@@ -157,9 +158,17 @@
         <div class="grid grid--shop" id="grid"></div>
         <div class="shop__more"><button class="btn btn--line" id="moreBtn" type="button" hidden>Показать ещё</button></div>
         <div class="empty" id="empty" hidden>
-          <p class="empty__title">Ничего не нашлось</p>
-          <p>Попробуйте другое слово или уберите часть фильтров. Нужной вещи нет на&nbsp;сайте — напишите нам, подскажем, что есть в&nbsp;магазине.</p>
-          <button class="btn btn--ink" type="button" data-reset>Сбросить фильтры</button>
+          <div class="empty__in" id="emptyDefault">
+            <p class="empty__title">Ничего не нашлось</p>
+            <p>Попробуйте другое слово или уберите часть фильтров. Нужной вещи нет на&nbsp;сайте — напишите нам, подскажем, что есть в&nbsp;магазине.</p>
+            <button class="btn btn--ink" type="button" data-reset>Сбросить фильтры</button>
+          </div>
+          <!-- выбрана категория, где товаров на сайте ещё нет (app.js → renderGrid) -->
+          <div class="empty__in" id="emptySoon" hidden>
+            <p class="empty__title">Скоро на сайте</p>
+            <p id="emptySoonText"></p>
+            <div class="actions"><button class="btn btn--ink" id="emptyAsk" type="button" data-order="cat">Спросить у менеджера <span aria-hidden="true">→</span></button><button class="btn btn--line" type="button" data-reset>Все товары</button></div>
+          </div>
         </div>
         <p class="shop__updated" id="updated" hidden></p>
       </div>

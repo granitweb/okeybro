@@ -126,6 +126,8 @@
     var id = ICONS.indexOf(icon) >= 0 ? icon : 'tee';
     return '<svg ' + (attrs || 'class="art"') + ' viewBox="0 0 200 200" aria-hidden="true" style="color:' + c + ';--seam:' + seam + ';--edge:' + edge + '"><use href="#g-' + id + '"/></svg>';
   }
+  // пустые категории показываем (их ждут по структуре клиента), кроме запасной «Другое»: её в ТЗ нет, туда синхронизация кладёт нераспознанное
+  function hiddenCat(c) { return /-other$/.test(c.id) && !products.some(function (p) { return p.category === c.id; }); }
   function productIcon(p) { return p.icon || (catById[p.category] || {}).icon; }
   function imgEl(src, alt, lazy) {
     var img = document.createElement('img');
@@ -265,9 +267,20 @@
   }
 
   /* ---------- карточка товара ---------- */
-  function priceEl(el, p) {
-    el.textContent = money(p.price);
-    if (isSale(p)) {
+  // sizePrices (из tg_sync OVERRIDES) — своя цена у размера (чемоданы S/M/L): без выбранного размера «от …»
+  function priceFor(p, size) {
+    var sp = p.sizePrices;
+    if (sp && size && Number(sp[size]) > 0) return Number(sp[size]);
+    if (sp) { var v = Object.keys(sp).map(function (k) { return Number(sp[k]); }).filter(function (n) { return n > 0; }); if (v.length) return Math.min.apply(null, v); }
+    return Number(p.price);
+  }
+  function priceText(p, size) {
+    var n = priceFor(p, size);
+    return (p.sizePrices && !(size && p.sizePrices[size]) && n > 0 ? 'от ' : '') + money(n);
+  }
+  function priceEl(el, p, size) {
+    el.textContent = priceText(p, size);
+    if (isSale(p) && !p.sizePrices) {
       var s = document.createElement('s');
       s.textContent = rub(Number(p.oldPrice));
       el.appendChild(document.createTextNode(' '));
@@ -306,14 +319,102 @@
   /* ---------- окно товара ---------- */
   var dialog = $('#product');
   var current = null;
+  var photoIndex = 0;
   function showPhoto(p, i) {
     var box = $('#pMedia');
     box.textContent = '';
+    photoIndex = i;
     var photos = (p.photos || []).map(safeUrl).filter(Boolean);
-    if (photos.length) box.appendChild(imgEl(photos[i], p.title));
-    else box.innerHTML = garment(productIcon(p), (p.colors || [])[0]);
+    if (photos.length) {
+      // тап по фото — на весь экран с приближением (двумя пальцами, двойным тапом), значок лупы — подсказка
+      var zoom = document.createElement('button');
+      zoom.type = 'button';
+      zoom.className = 'modal__zoom';
+      zoom.setAttribute('aria-label', 'Открыть фото на весь экран');
+      zoom.appendChild(imgEl(photos[i], p.title));
+      zoom.insertAdjacentHTML('beforeend', '<span class="modal__zoom-ico" aria-hidden="true"><svg><use href="#i-search"/></svg></span>');
+      zoom.addEventListener('click', function () { openViewer(p); });
+      box.appendChild(zoom);
+    } else box.innerHTML = garment(productIcon(p), (p.colors || [])[0]);
     $$('#pThumbs button').forEach(function (b, k) { b.setAttribute('aria-current', String(k === i)); });
   }
+
+  /* ---------- фото на весь экран: PhotoSwipe 5 (assets/vendor, MIT; тот же, что на сайте «КОМФОРТ») ----------
+     Грузится только по первому нажатию на фото. Окно товара — <dialog> в верхнем слое, поэтому просмотрщик
+     вставляем внутрь него (appendToEl), иначе он окажется под окном. Размеров фото в products.js нет:
+     до загрузки — квадрат, потом настоящий размер и refreshSlideContent. */
+  var PSWP_JS = new URL('assets/vendor/photoswipe/photoswipe.esm.min.js', document.baseURI).href;
+  var PSWP_CSS = 'assets/vendor/photoswipe/photoswipe.css';
+  var pswpLoading = null, viewer = null, viewerOpening = false, photoSizes = {};
+  function loadViewer() {
+    if (!pswpLoading) {
+      var css = new Promise(function (resolve) {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = PSWP_CSS;
+        link.onload = link.onerror = resolve;   // дождаться стилей — иначе мелькнёт неоформленный просмотрщик
+        document.head.appendChild(link);
+      });
+      pswpLoading = Promise.all([import(PSWP_JS), css])
+        .then(function (r) { return r[0].default; })
+        .catch(function (err) { pswpLoading = null; throw err; });   // нет сети — следующий тап попробует снова
+    }
+    return pswpLoading;
+  }
+  function measure(pswp, index) {
+    var items = pswp.options.dataSource;
+    var item = items[(index + items.length) % items.length];
+    if (photoSizes[item.src] || item.measuring) return;
+    item.measuring = true;
+    var img = new Image();
+    img.onload = function () {
+      photoSizes[item.src] = { w: img.naturalWidth, h: img.naturalHeight };
+      item.width = img.naturalWidth;
+      item.height = img.naturalHeight;
+      if (viewer === pswp) pswp.refreshSlideContent(items.indexOf(item));
+    };
+    img.onerror = function () { item.measuring = false; };
+    img.src = item.src;
+  }
+  function openViewer(p) {
+    var photos = (p.photos || []).map(safeUrl).filter(Boolean);
+    if (!photos.length || viewer || viewerOpening) return;
+    viewerOpening = true;   // двойной тап не должен открыть два просмотрщика
+    loadViewer().then(function (PhotoSwipe) {
+      viewerOpening = false;
+      if (current !== p || !dialog.open) return;   // окно успели закрыть, пока грузился скрипт
+      var pswp = new PhotoSwipe({
+        dataSource: photos.map(function (src) {
+          var s = photoSizes[src] || { w: 1200, h: 1200 };
+          return { src: src, width: s.w, height: s.h, alt: p.title };
+        }),
+        index: photoIndex,
+        appendToEl: dialog,
+        bgOpacity: 1,   // сквозь полупрозрачный фон просвечивали кнопки окна товара
+        showHideAnimationType: 'fade',
+        maxZoomLevel: 3,   // фото на сайте до 1280 px — сильнее приближать бессмысленно
+        closeTitle: 'Закрыть', zoomTitle: 'Увеличить', arrowPrevTitle: 'Предыдущее фото', arrowNextTitle: 'Следующее фото',
+        errorMsg: 'Фото не загрузилось', indexIndicatorSep: ' из '
+      });
+      pswp.on('change', function () { [0, 1, -1].forEach(function (d) { measure(pswp, pswp.currIndex + d); }); });
+      pswp.on('close', function () { if (current === p) showPhoto(p, pswp.currIndex); });   // в окне товара — то же фото
+      pswp.on('destroy', function () {
+        viewer = null;
+        var z = $('.modal__zoom', dialog);   // showPhoto пересоздал кнопку — PhotoSwipe вернул бы фокус на удалённую
+        if (z && dialog.open) z.focus({ preventScroll: true });
+      });
+      viewer = pswp;
+      pswp.init();
+      [0, 1, -1].forEach(function (d) { measure(pswp, pswp.currIndex + d); });
+    }, function () {
+      viewerOpening = false;
+      // модуль не грузится, если сайт открыт двойным кликом (file://) или нет сети
+      toast(location.protocol === 'file:' ? 'Фото на весь экран — только когда сайт открыт через run.bat' : 'Не получилось открыть фото — проверьте интернет');
+    });
+  }
+  // Esc / «Назад» на Android при открытом просмотре закрывают только просмотр, окно товара остаётся
+  dialog.addEventListener('cancel', function (e) { if (viewer) { e.preventDefault(); viewer.close(); } });
+  dialog.addEventListener('close', function () { if (viewer) viewer.destroy(); });
   function openProduct(p) {
     current = p;
     var thumbs = $('#pThumbs');
@@ -406,6 +507,7 @@
     $('#pColorName').textContent = sel.color;
     $('#pSizeName').textContent = sel.size || 'выберите';
     $('#pSizeName').classList.toggle('is-empty', !sel.size);
+    if (current && current.sizePrices) priceEl($('#pPrice'), current, sel.size);   // цена выбранного размера
   }
   function paintModalFav() {
     var on = current && isFav(current.id);
@@ -439,7 +541,11 @@
     // товар «нет в наличии» (статус из админки)
     ask: { kicker: 'Нет в наличии', title: 'Спросить о поступлении', intro: 'Подскажите, будет ли снова в наличии',
       text: 'Напишите менеджеру — он подскажет, когда ждать поступление, или предложит похожую вещь.' },
+    // категория пока без товаров на сайте (кнопка в каталоге, data-cat — название категории)
+    cat: { kicker: 'Скоро на сайте', title: 'Спросить о наличии',
+      text: 'Напишите менеджеру — он расскажет, что из этой категории есть в магазине, и пришлёт фото.' },
   };
+  var orderCat = '';
   function productUrl(p) {
     if (!/^https?:/.test(location.protocol)) return '';   // открыто двойным кликом — ссылка менеджеру бесполезна
     return new URL('catalog.html?p=' + encodeURIComponent(p.id), location.href).href;
@@ -450,11 +556,12 @@
       var parts = [p.title];
       if (sel.size) parts.push('размер ' + sel.size);
       if (sel.color) parts.push('цвет ' + sel.color);
-      lines.push(ORDER_TEXTS[mode].intro + ': ' + parts.join(', ') + (Number(p.price) > 0 ? ' — ' + rub(Number(p.price)) : '') + '.');
+      lines.push(ORDER_TEXTS[mode].intro + ': ' + parts.join(', ') + (priceFor(p, sel.size) > 0 ? ' — ' + priceText(p, sel.size) : '') + '.');
       if ((p.sizes || []).length && !sel.size && mode !== 'ask') lines.push('Размер подскажите, пожалуйста.');
       var url = productUrl(p);
       if (url) lines.push(url);
-    } else lines.push(mode === 'delivery' ? 'Хочу заказать доставку.' : 'Хочу сделать заказ.');
+    } else if (mode === 'cat') lines.push('Подскажите, что есть в наличии' + (orderCat ? ' в категории «' + orderCat + '»' : '') + '?');
+    else lines.push(mode === 'delivery' ? 'Хочу заказать доставку.' : 'Хочу сделать заказ.');
     if (mode === 'delivery') lines.push('Адрес доставки: ');
     return lines.join('\n');
   }
@@ -474,7 +581,7 @@
       if (src) pic.appendChild(imgEl(src, '')); else pic.innerHTML = garment(productIcon(p), sel.color || (p.colors || [])[0]);
       $('#oName').textContent = p.title;
       $('#oMeta').textContent = [sel.size ? 'Размер ' + sel.size : (p.sizes || []).length ? 'Размер — уточнит менеджер' : '', sel.color].filter(Boolean).join(' · ');
-      $('#oPrice').textContent = money(p.price);
+      $('#oPrice').textContent = priceText(p, sel.size);
     }
     var msg = $('#oMsg');
     msg.value = orderMessage(mode, p);
@@ -505,6 +612,7 @@
       var b = e.target.closest('[data-order]');
       if (!b) return;
       var inProduct = !!b.closest('#product');
+      orderCat = b.dataset.cat || '';
       openOrder(b.dataset.order, inProduct ? current : null);
     });
     $('#oCopy').addEventListener('click', function () {
@@ -610,7 +718,7 @@
         name.appendChild(small);
         var price = document.createElement('span');
         price.className = 'suggest__price';
-        price.textContent = money(p.price);
+        price.textContent = priceText(p);
         b.appendChild(pic);
         b.appendChild(name);
         b.appendChild(price);
@@ -798,7 +906,6 @@
     var box = $('#sectionPreviews');
     sections.forEach(function (s) {
       var list = products.filter(function (p) { return sectionOf(p) === s.id; });
-      $$('[data-count="' + s.id + '"]').forEach(function (el) { el.textContent = goods(list.length); });
       if (!list.length) return;
       var sec = document.createElement('section');
       sec.className = 'sec sect';
@@ -815,8 +922,8 @@
       more.textContent = 'Смотреть все · ' + list.length;
       var pills = $('.pills', sec);
       (s.categories || []).forEach(function (c) {
-        var n = list.filter(function (p) { return p.category === c.id; }).length;
-        if (!n) return;
+        // все категории из структуры клиента, и пустые тоже: товары в них добавят позже (в каталоге — «Скоро на сайте»)
+        if (hiddenCat(c)) return;
         var li = document.createElement('li');
         var a = document.createElement('a');
         a.className = 'pill';
@@ -883,10 +990,11 @@
 
   /* ==========================================================================
      КАТАЛОГ: раздел, поиск, фильтры (категория, размер, цвет, цена, отметки), сортировка.
-     Состояние — в адресе страницы (?section=acc&cat=belts&q=…): ссылку можно отправить, «Назад» работает.
+     Состояние — в адресе страницы (?section=acc&cat=belts&q=…): ссылку можно отправить. Адрес меняется без новых
+     записей в истории (replaceState) — «Назад» уводит со страницы каталога, а не по шагам фильтров.
      ========================================================================== */
   var PAGE = 24;
-  var SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'];
+  var SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '3XL', '4XL', '5XL'];   // tg_sync пишет 3XL как XXXL
   function sizeRank(s) {
     var i = SIZE_ORDER.indexOf(String(s).toUpperCase());
     if (i >= 0) return i;
@@ -905,7 +1013,7 @@
       var q = new URLSearchParams(location.search);
       var s = {
         section: sectionById[q.get('section')] ? q.get('section') : 'all',
-        cats: list(q.get('cat')).filter(function (c) { return catById[c]; }),
+        cats: list(q.get('cat')).filter(function (c) { return catById[c] && !hiddenCat(catById[c]); }),
         sizes: list(q.get('size')),
         colors: list(q.get('color')),
         min: (q.get('min') || '').replace(/\D/g, ''),
@@ -940,8 +1048,10 @@
       if (except.indexOf('sizes') < 0 && st.sizes.length && !(p.sizes || []).some(function (s) { return st.sizes.indexOf(s) >= 0; })) return false;
       if (except.indexOf('colors') < 0 && st.colors.length && !(p.colors || []).some(function (c) { return st.colors.indexOf(c) >= 0; })) return false;
       var price = Number(p.price) || 0;
-      if (st.min && (!price || price < Number(st.min))) return false;
-      if (st.max && (!price || price > Number(st.max))) return false;
+      var lo = Number(st.min) || 0, hi = Number(st.max) || 0;
+      if (lo && hi && lo > hi) { var t = lo; lo = hi; hi = t; }   // «от» больше «до» — считаем, что перепутали местами
+      if (lo && (!price || price < lo)) return false;
+      if (hi && (!price || price > hi)) return false;
       for (var f in FLAGS) if (st.flags[f] && !FLAGS[f](p)) return false;
       var ts = terms(st.q);
       if (ts.length && !matches(p, ts)) return false;
@@ -967,6 +1077,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'tab';
+        b.dataset.fkey = 'tab:' + s.id;
         b.setAttribute('aria-pressed', String(st.section === s.id));
         b.textContent = s.title + ' ';
         var small = document.createElement('small');
@@ -989,6 +1100,7 @@
       l.className = 'check' + (count ? '' : ' is-empty');
       var input = document.createElement('input');
       input.type = 'checkbox';
+      input.dataset.fkey = 'chk:' + label;
       input.checked = checked;
       input.addEventListener('change', function () { onChange(input.checked); });
       l.appendChild(input);
@@ -1022,9 +1134,8 @@
       var all = st.section === 'all';
       sections.forEach(function (s) {
         if (!all && st.section !== s.id) return;
-        var cats = (s.categories || []).filter(function (c) {
-          return (!all || st.cats.indexOf(c.id) >= 0) && products.some(function (p) { return p.category === c.id; });   // категорий без товаров не показываем
-        });
+        // категории без товаров тоже показываем (серым, с нулём): их ждут в структуре сайта, товары добавят позже
+        var cats = (s.categories || []).filter(function (c) { return (!all || st.cats.indexOf(c.id) >= 0) && !hiddenCat(c); });
         if (all && cats.length) {
           var h = document.createElement('li');
           h.className = 'checks__head';
@@ -1032,7 +1143,6 @@
           box.appendChild(h);
         }
         cats.forEach(function (c) {
-          if (!products.some(function (p) { return p.category === c.id; })) return;   // категорий без товаров не показываем
           var n = products.filter(function (p) { return p.category === c.id && pass(p, ['cats']); }).length;
           box.appendChild(checkItem(c.title, st.cats.indexOf(c.id) >= 0, n, function (on) { toggleIn(st.cats, c.id, on); }));
         });
@@ -1052,6 +1162,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'size' + (n ? '' : ' is-empty');
+        b.dataset.fkey = 'size:' + s;
         b.textContent = s;
         b.setAttribute('aria-pressed', String(st.sizes.indexOf(s) >= 0));
         b.setAttribute('aria-label', 'Размер ' + s + ': ' + goods(n));
@@ -1139,6 +1250,16 @@
       result.slice(0, shown).forEach(function (p, i) { grid.appendChild(cardEl(p, i % PAGE)); });
       $('#found').textContent = result.length ? 'Найдено: ' + goods(result.length) : '';
       $('#empty').hidden = !!result.length;
+      // выбраны только категории, где товаров на сайте ещё нет, — не «ничего не нашлось», а «скоро» и вопрос менеджеру
+      var soon = !result.length && !st.q.trim() && st.cats.length && st.cats.every(function (c) { return !products.some(function (p) { return p.category === c; }); });
+      var names = st.cats.map(function (c) { return (catById[c] || {}).title; }).filter(Boolean);
+      $('#emptyDefault').hidden = !!soon;
+      $('#emptySoon').hidden = !soon;
+      if (soon) {
+        $('#emptySoonText').textContent = glue((names.length > 1 ? 'Товары этих категорий' : 'Товары категории «' + names[0] + '»') +
+          ' скоро появятся на сайте. В магазине они уже могут быть — уточните у менеджера.');
+        $('#emptyAsk').dataset.cat = names.join(', ');
+      }
       var more = $('#moreBtn');
       var left = result.length - shown;
       more.hidden = left <= 0;
@@ -1146,6 +1267,8 @@
       $('#fApply').textContent = result.length ? 'Показать ' + goods(result.length) : 'Ничего не найдено';
     }
     function update() {
+      // фильтры перерисовываются целиком — запоминаем, на каком был фокус (клавиатура, скринридер), и возвращаем его
+      var fkey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fkey : '';
       result = sorted(products.filter(function (p) { return pass(p); }));
       renderHead();
       renderTabs();
@@ -1154,6 +1277,10 @@
       renderColors();
       renderActive();
       renderGrid();
+      if (fkey) {
+        var back = $$('[data-fkey]').filter(function (el) { return el.dataset.fkey === fkey; })[0];
+        if (back) back.focus({ preventScroll: true });
+      }
       $('#fNew').checked = st.flags.new;
       $('#fHit').checked = st.flags.hit;
       $('#fSale').checked = st.flags.sale;
