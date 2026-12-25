@@ -272,8 +272,13 @@ button { font: inherit; color: inherit; }
 @media (max-width: 899px) {
   .slide__grid, .slide__in--split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .slide__text, .slide__art { grid-column: 1 / -1; }
-  .slide__in--split .slide__art { order: -1; }
-  .slide__in--split { align-content: start; }
+  /* слайды 2–3 как 1-й: текст и кнопки сверху, картинка снизу. Стопка прижата к низу — картинка на одной линии
+     с тройкой вещей 1-го слайда (он выше из-за логотипа), при перелистывании не прыгает */
+  .slide__in--split { align-self: end; }
+  /* высота — как у тройки вещей (.art-looks); пропорции не меняются: вешалка — cover (обрезка снизу), портфели — contain */
+  .slide__photo img, .art-bags img { height: clamp(240px, 26vw, 380px); }
+  .slide__photo img { object-position: 50% 40%; }
+  .art-bags img { object-position: 50% 100%; }
 }
 @media (max-width: 599px) {
   .slide__in { padding-bottom: 76px; }
@@ -282,8 +287,7 @@ button { font: inherit; color: inherit; }
   .actions .btn { flex: 1 1 auto; }
   .art-looks { height: 230px; }
   .slide__in--split .slide__art { max-height: 240px; }
-  .slide__photo img { height: 230px; }
-  .art-bags img { height: 210px; }
+  .slide__photo img, .art-bags img { height: 230px; }
   .hero__arrows { display: none; }
   .hero__count { min-width: 0; }
   .hero__ui { display: flex; justify-content: center; gap: 20px; }
