@@ -35,13 +35,13 @@
       d.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/main.css?v=202612251627">
-  <script src="assets/js/sprite.js?v=202612251627" defer></script>
-  <script src="data/content.js?v=202612251627" defer></script>
-  <script src="data/settings.js?v=202612251627" defer></script>
-  <script src="data/products.js?v=202612251627" defer></script>
-  <script src="data/shop.js?v=202612251627" defer></script>
-  <script src="assets/js/app.js?v=202612251627" defer></script>
+  <link rel="stylesheet" href="assets/css/main.css?v=202612251657">
+  <script src="assets/js/sprite.js?v=202612251657" defer></script>
+  <script src="data/content.js?v=202612251657" defer></script>
+  <script src="data/settings.js?v=202612251657" defer></script>
+  <script src="data/products.js?v=202612251657" defer></script>
+  <script src="data/shop.js?v=202612251657" defer></script>
+  <script src="assets/js/app.js?v=202612251657" defer></script>
 </head>
 <body data-page="home">
 
@@ -100,11 +100,12 @@
 
   <!-- ============ СЛАЙДЕР ВО ВСЮ ШИРИНУ ============ -->
   <section class="hero" id="top" aria-roledescription="карусель" aria-label="Главное">
+    <!-- огромный логотип — общий для всех слайдов: стоит на месте при перелистывании -->
+    <div class="wrap hero__brand"><svg class="giant" viewBox="-2 -2 612.29 99.02" aria-hidden="true" data-logo></svg></div>
     <div class="slides">
-      <!-- 1: огромное слово и три образа, как манекены -->
+      <!-- 1: три образа, как манекены -->
       <article class="slide slide--brand is-active" aria-roledescription="слайд" aria-label="1 из 3">
         <div class="wrap slide__in">
-          <svg class="giant" viewBox="-2 -2 612.29 99.02" aria-hidden="true" data-logo></svg>
           <div class="slide__grid">
             <div class="slide__text">
               <p class="tag"><svg aria-hidden="true"><use href="#i-star"/></svg>Больше, чем просто одежда</p>
